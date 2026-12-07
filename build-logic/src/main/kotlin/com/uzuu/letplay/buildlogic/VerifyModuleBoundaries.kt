@@ -18,7 +18,8 @@ abstract class VerifyModuleBoundaries : DefaultTask() {
     @TaskAction
     fun verify() {
         val allowed = mapOf(
-            ":app" to setOf(":domain", ":data", ":shared", ":resources"),
+            ":app" to setOf(":domain", ":composition", ":shared", ":resources"),
+            ":composition" to setOf(":data", ":domain", ":shared"),
             ":data" to setOf(":domain", ":shared"),
             ":domain" to setOf(":shared"),
             ":resources" to emptySet(),

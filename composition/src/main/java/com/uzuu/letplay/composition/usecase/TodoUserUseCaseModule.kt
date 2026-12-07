@@ -1,4 +1,4 @@
-package com.uzuu.letplay.di
+package com.uzuu.letplay.composition.usecase
 
 import com.uzuu.letplay.domain.repository.TodoRepository
 import com.uzuu.letplay.domain.repository.UserRepository
@@ -16,7 +16,8 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DomainModule {
+object TodoUserUseCaseModule {
+
     @Provides
     fun observeTodos(
         repository: TodoRepository,

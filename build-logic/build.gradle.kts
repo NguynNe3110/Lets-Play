@@ -44,7 +44,7 @@ val architectureTest by tasks.registering(Test::class) {
 
     val applicationRoot = layout.projectDirectory.dir("..")
     val applicationSources = fileTree(applicationRoot) {
-        listOf("app", "data", "domain", "resources", "shared").forEach { module ->
+        listOf("app", "composition", "data", "domain", "resources", "shared").forEach { module ->
             include("$module/src/**/*.kt")
         }
     }

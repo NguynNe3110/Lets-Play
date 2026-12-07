@@ -80,13 +80,13 @@ class QualityConventionPlugin : Plugin<Project> {
         tasks.register("unitTest") {
             group = "verification"
             description = "Runs JVM and both app debug flavor test suites."
-            dependsOn(":shared:test", ":domain:test", ":data:test")
+            dependsOn(":shared:test", ":domain:test", ":data:test", ":composition:testDebugUnitTest")
             dependsOn(":app:testDevDebugUnitTest", ":app:testProdDebugUnitTest")
         }
         tasks.register("lintCheck") {
             group = "verification"
             description = "Runs Android lint for both app debug flavors and Android libraries."
-            dependsOn(":app:lintDevDebug", ":app:lintProdDebug", ":resources:lintDebug")
+            dependsOn(":app:lintDevDebug", ":app:lintProdDebug", ":composition:lintDebug", ":resources:lintDebug")
         }
         tasks.register("assembleCheck") {
             group = "verification"

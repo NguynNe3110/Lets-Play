@@ -15,7 +15,7 @@ class ModuleBoundariesPluginTest {
         root.resolve("settings.gradle.kts").writeText(
             """
             rootProject.name = "boundary-fixture"
-            include(":app", ":domain", ":data", ":shared", ":resources")
+            include(":app", ":composition", ":domain", ":data", ":shared", ":resources")
             $extraModule
             """.trimIndent()
         )
@@ -36,11 +36,20 @@ class ModuleBoundariesPluginTest {
     fun `accepts legal dependency graph`() {
         fixture(
             """
-            project(":app") { dependencies { add("implementation", project(":data")) } }
+            project(":app") { dependencies { add("implementation", project(":composition")) } }
+            project(":composition") { dependencies { add("implementation", project(":data")) } }
             project(":data") { dependencies { add("implementation", project(":domain")) } }
             project(":domain") { dependencies { add("api", project(":shared")) } }
             """.trimIndent()
         ).build()
+    }
+
+    @Test
+    fun `rejects app accessing data directly`() {
+        val result = fixture(
+            """project(":app") { dependencies { add("implementation", project(":data")) } }"""
+        ).buildAndFail()
+        assertContains(result.output, "Forbidden dependency: :app -> :data (implementation)")
     }
 
     @Test

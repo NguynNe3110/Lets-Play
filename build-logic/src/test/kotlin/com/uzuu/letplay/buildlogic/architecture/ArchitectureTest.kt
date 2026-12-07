@@ -62,16 +62,15 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `app isolates network SDKs and data implementations inside DI wiring`() {
-        // Five-module LetsPlay keeps its composition root in app/di, including DI graph tests.
-        allFiles.filter { it.moduleName == "app" && it.packagee?.name != "$PREFIX.di" }
+    fun `app does not import data implementations or network SDKs`() {
+        allFiles.filter { it.moduleName == "app" }
             .assertNoImports("$PREFIX.data", "retrofit2", "okhttp3", "com.google.gson")
     }
 
     @Test
-    fun `presentation cannot depend on app DI entry points`() {
+    fun `presentation cannot depend on app DI entry points or composition`() {
         production.filter { it.packagee?.name?.startsWith("$PREFIX.ui.") == true }
-            .assertNoImports("$PREFIX.di")
+            .assertNoImports("$PREFIX.di", "$PREFIX.composition")
     }
 
     @Test
@@ -138,7 +137,7 @@ class ArchitectureTest {
 
     companion object {
         private const val PREFIX = "com.uzuu.letplay"
-        private val modules = listOf("app", "data", "domain", "resources", "shared")
+        private val modules = listOf("app", "composition", "data", "domain", "resources", "shared")
         private val root = File(requireNotNull(System.getProperty("architecture.root")))
         private fun directories(tests: Boolean) = modules.flatMap { module ->
             root.resolve("$module/src").listFiles().orEmpty()
@@ -152,7 +151,8 @@ class ArchitectureTest {
         private val production = productionScope.files
         private val allFiles = production + testScope.files
         private val allowed = mapOf(
-            "app" to setOf("domain", "data", "shared", "resources"),
+            "app" to setOf("domain", "composition", "shared", "resources"),
+            "composition" to setOf("data", "domain", "shared"),
             "data" to setOf("domain", "shared"),
             "domain" to setOf("shared"),
             "resources" to emptySet(),
