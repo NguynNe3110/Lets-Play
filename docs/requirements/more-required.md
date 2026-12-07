@@ -1,10 +1,10 @@
 # Kết bạn bằng mã 6 chữ số, link/QR và mời người khác vào kèo
 
-- Ngày đối chiếu/chỉnh lý: 2026-12-07; ngày ghi nhận ban đầu: [cần xác nhận].
-- Trạng thái: Đã ghi nhận; chi tiết contract chờ backend xác nhận.
-- Phạm vi: Android Kotlin UI/state và tích hợp backend Kèo; chưa triển khai trong lượt chỉnh tài liệu.
+- Ngày đối chiếu/chỉnh lý: 2026-12-07 (đã đối chiếu lại với live Swagger `/v3/api-docs` tại `https://letsplay-be.onrender.com/v3/api-docs`); ngày ghi nhận ban đầu: [cần xác nhận].
+- Trạng thái: Chờ backend xác nhận (mã bạn bè 6 chữ số đã có trên live Swagger; link/QR, giá trị `relationshipStatus` và luồng mời trực tiếp vào kèo vẫn chờ xác nhận).
+- Phạm vi: Android Kotlin UI/state và tích hợp backend Kèo; chưa triển khai code Kotlin trong lượt cập nhật tài liệu này.
 - Nguồn yêu cầu: ghi chú gốc trong chính file này, được mang từ project Flutter.
-- Tài liệu liên quan: [API docs](../API_DOCS.md), [kế hoạch](../plans/PLANS.md), [đặc tả thống nhất](../LetsPlay-Spec/UNIFIED-SPEC.md).
+- Tài liệu liên quan: [API docs](../API_DOCS.md), [kế hoạch](../plans/PLANS.md), [đặc tả thống nhất](../LetsPlay-Spec/UNIFIED-SPEC.md), [yêu cầu migration Flutter sang Kotlin](2026-12-07-flutter-to-kotlin-migration.md).
 
 ## 1. Yêu cầu gốc
 
@@ -24,39 +24,39 @@
 | Nội dung | Bằng chứng | Mức xác minh |
 | --- | --- | --- |
 | Shell Kotlin còn placeholder | [MainScreen.kt](../../app/src/main/java/com/uzuu/letplay/ui/main/MainScreen.kt) | Đã đọc source; chưa có luồng kết bạn/mời Kèo hoạt động tại shell này |
-| API gửi lời mời kết bạn dùng account ID | `POST /api/friends/requests`, body `targetAccountId` trong API docs | Contract tài liệu; chưa gọi backend |
-| Có mô tả accept/reject/list friends | Nhóm 12 của API docs | Contract tài liệu; không đồng nghĩa client đã tích hợp |
-| Kế hoạch cũ dùng Account.id | Ghi chú kế hoạch Flutter mang sang | Không đáp ứng mã 6 chữ số nếu chưa có mapping được backend xác nhận |
-| Đường dẫn tham gia phòng và mời trực tiếp là hai nhu cầu cần đối chiếu | Nhóm 03 của API docs mô tả preview/join | Chưa đủ bằng chứng về contract chọn người và gửi lời mời vào kèo |
+| Live Swagger đã có bộ API mã 6 chữ số (`userCode`) | `GET /api/friends/my-code`, `GET /api/friends/lookup?userCode=...`, `POST /api/friends/requests/by-code`, `POST /api/friends/requests` (`FriendRequestCreate { targetAccountId, userCode }`), `DELETE /api/friends/requests/{requestId}` trong `https://letsplay-be.onrender.com/v3/api-docs` (kiểm tra 2026-12-07) | Đã kiểm tra OpenAPI live; chưa gọi runtime với tài khoản thật |
+| Live Swagger đã bổ sung field `userCode` trên DTO | `Profile.userCode`, `FriendView.userCode`, `FriendRequestView.senderUserCode`, `FriendRequestView.receiverUserCode` trong `/v3/api-docs` | Đã kiểm tra OpenAPI live; chưa có trong `docs/API_DOCS.md` (88 endpoints) và Flutter tham chiếu |
+| Có mô tả accept/reject/list friends | Nhóm 12 của [API docs](../API_DOCS.md) và `/v3/api-docs` | Đã đối chiếu contract; chưa tích hợp trên Kotlin |
+| Kế hoạch cũ dùng `Account.id` | Ghi chú kế hoạch Flutter mang sang | Đã có `userCode` trên live BE thay cho việc dùng `Account.id` |
+| Đường dẫn tham gia phòng và mời trực tiếp | Nhóm 03 của [API docs](../API_DOCS.md) và `/v3/api-docs` chỉ có `POST /api/rooms/preview` và `POST /api/rooms/join` bằng `inviteCode` | Đã kiểm tra `/v3/api-docs`; chưa thấy endpoint chọn người gửi lời mời trực tiếp vào kèo |
 
-Đã đối chiếu API docs, đặc tả thống nhất, kế hoạch và shell Kotlin. Chưa kiểm tra source/runtime backend; không kết luận endpoint ngoài tài liệu không tồn tại.
+Đã đối chiếu [API docs](../API_DOCS.md), [đặc tả thống nhất](../LetsPlay-Spec/UNIFIED-SPEC.md), [kế hoạch](../plans/PLANS.md), shell Kotlin và live OpenAPI `/v3/api-docs`. Chưa kiểm tra runtime với tài khoản thật trên server.
 
 ## 4. Phần frontend
 
-Có thể thiết kế màn nhập/hiển thị mã, chia sẻ link, hiển thị/quét QR, chọn người nhận lời mời và trạng thái đang gửi/thành công/lỗi theo contract được chốt. Chưa chọn thư viện hoặc bổ sung dependency trong lượt này.
+Có thể triển khai màn hiển thị/sao chép `userCode` 6 chữ số từ `GET /api/friends/my-code` (và `Profile.userCode`), tra cứu bạn qua `GET /api/friends/lookup?userCode=...`, gửi lời mời qua `POST /api/friends/requests/by-code` (hoặc `POST /api/friends/requests` với `userCode`), hủy lời mời đã gửi qua `DELETE /api/friends/requests/{requestId}`, cùng trạng thái đang gửi/thành công/lỗi.
 
-Không coi mã 6 chữ số là `Account.id`, không tự tạo mapping local và không dùng dữ liệu giả để đánh dấu tích hợp xong.
+Phần link/QR kết bạn và chọn người gửi lời mời trực tiếp vào kèo cần chờ backend xác nhận định dạng payload/scheme/endpoint (không tự bịa mapping hoặc dùng dữ liệu giả để đánh dấu tích hợp xong).
 
 ## 5. Đối chiếu API và câu hỏi backend
 
 | Nhu cầu | Bằng chứng đang có | Cần xác nhận |
 | --- | --- | --- |
-| Mã 6 chữ số | Gửi request nhận `targetAccountId` | Có field/API mã ngắn và tra mã ra account không? |
-| Link và QR | Chưa tìm thấy contract đúng yêu cầu trong các nguồn đã đọc | Scheme/domain/path/payload nào, mở app/web thế nào? |
-| Mã hợp lệ | Chưa có quy tắc mã ngắn được dẫn nguồn | Mã cố định hay đổi/hết hạn; xử lý số 0 đầu, mã trùng và giới hạn thử? |
-| Kết bạn | Request/accept/reject được tài liệu hóa | Các trạng thái tự mời, đã là bạn, đang chờ, bị block xử lý thế nào? |
-| Mời vào kèo | Có preview/join bằng mã phòng | API mời trực tiếp, người có quyền mời và danh sách người có thể chọn? |
+| Mã 6 chữ số (`userCode`) | Live Swagger đã có `GET /api/friends/my-code` (`MyFriendCodeView`), `GET /api/friends/lookup?userCode=...` (`UserLookupView`), `POST /api/friends/requests/by-code`, `POST /api/friends/requests` (`targetAccountId` hoặc `userCode`), `DELETE /api/friends/requests/{requestId}` và `userCode` trên `Profile`/`FriendView`/`FriendRequestView` | Giá trị chuỗi chính xác của `UserLookupView.relationshipStatus` (vì OpenAPI không liệt kê mảng `enum`); quy tắc sinh/độ dài/giữ số 0 đầu/rate-limit của `userCode` |
+| Link và QR | Chưa tìm thấy contract link/QR kết bạn trong `/v3/api-docs` hoặc các tài liệu đã đọc | Scheme/domain/path/payload nào cho link và QR (ví dụ encode `userCode` hay token/URL riêng), mở app/web thế nào? |
+| Kết bạn | Request/cancel/accept/reject/list đã có trên `/v3/api-docs` | Mã lỗi/xử lý cụ thể khi tự mời, đã là bạn, đang chờ, hoặc bị block (nhất là qua `by-code` và `lookup`)? |
+| Mời vào kèo | Có `preview`/`join` bằng `inviteCode` phòng; chưa thấy endpoint mời trực tiếp trong `/v3/api-docs` | Có endpoint chọn người gửi lời mời trực tiếp vào kèo không, hay dùng deep-link/inviteCode; quyền mời và danh sách người có thể chọn? |
 | Nhận lời mời | Đặc tả có join ngay hoặc duyệt | Accept lời mời có cần host duyệt không; khi phòng đóng, rời/kick hoặc mời trùng thì sao? |
 
 Chưa đề xuất endpoint/payload mới. Nếu cần bổ sung, phải gắn nhãn **Đề xuất — chờ backend xác nhận**.
 
 ## 6. Tiêu chí chấp nhận
 
-- [ ] Hai tài khoản dùng mã 6 chữ số theo contract để thực hiện luồng gửi/chấp nhận kết bạn.
+- [ ] Hai tài khoản dùng mã 6 chữ số (`userCode`) theo live contract (`my-code`, `lookup`, `requests/by-code`, `DELETE requests/{requestId}`) để thực hiện luồng gửi/hủy/chấp nhận kết bạn.
 - [ ] Link và QR dẫn tới đúng người và đúng luồng kết bạn đã xác nhận.
-- [ ] Người dùng chọn được người nhận và gửi lời mời vào đúng kèo.
+- [ ] Người dùng chọn được người nhận và gửi lời mời vào đúng kèo theo contract được chốt.
 - [ ] Hành vi nhận/chấp nhận/từ chối, quyền mời và join/duyệt đúng quyết định đã xác nhận.
 - [ ] Có trạng thái đang xử lý, thành công và lỗi; không báo thành công khi chưa có kết quả backend.
-- [ ] Kiểm tra trường hợp mã sai và quyền/trạng thái liên quan sau khi chốt contract.
+- [ ] Kiểm tra trường hợp mã sai, `relationshipStatus` và quyền/trạng thái liên quan sau khi chốt contract.
 
-Các mục cần làm rõ vẫn mở; chưa có kiểm thử tích hợp hoặc xác nhận backend trong lượt chỉnh tài liệu này.
+Các mục link/QR, giá trị `relationshipStatus` và mời trực tiếp vào kèo vẫn mở; chưa có kiểm thử tích hợp runtime trên server trong lượt chỉnh tài liệu này.

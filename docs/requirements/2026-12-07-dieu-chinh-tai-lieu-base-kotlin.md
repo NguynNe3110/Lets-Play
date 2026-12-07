@@ -7,7 +7,7 @@
 
 ## Yêu cầu và hiện trạng
 
-Các file mang từ repo Flutter gồm hướng dẫn stack, đường dẫn và lệnh không đúng base Kotlin/Compose. [settings.gradle.kts](../../settings.gradle.kts), [Gradle gốc](../../build.gradle.kts) và source xác nhận năm module app/domain/data/shared/resources, Hilt ở app, module JVM cho domain/data/shared.
+Các file mang từ repo Flutter gồm hướng dẫn stack, đường dẫn và lệnh không đúng base Kotlin/Compose. Đính chính cấu trúc DI ngày 2026-12-07: [settings.gradle.kts](../../settings.gradle.kts), [Gradle gốc](../../build.gradle.kts) và source xác nhận **sáu module app/composition/domain/data/shared/resources**. Composition sở hữu Hilt wiring network/repository/usecase; app/di giữ config runtime và bindings cấp app. Domain/data/shared là JVM, độc lập Android/Hilt theo source rules. Xem [kiến trúc và DI](../architecture.md).
 
 ## Thay đổi tài liệu
 

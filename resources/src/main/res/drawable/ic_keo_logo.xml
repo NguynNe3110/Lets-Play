@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Modern Tactile Leaf Pebble Squircle Tile -->
+    <path
+        android:pathData="M 148,32 C 64,32 32,64 32,148 L 32,364 C 32,448 64,480 148,480 L 364,480 C 448,480 480,448 480,364 L 480,148 C 480,64 448,32 364,32 Z"
+        android:strokeWidth="7">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="480"
+                android:endY="480"
+                android:startX="32"
+                android:startY="32"
+                android:type="linear">
+                <item
+                    android:color="#FF244D39"
+                    android:offset="0" />
+                <item
+                    android:color="#FF1B382B"
+                    android:offset="0.45" />
+                <item
+                    android:color="#FF0F241B"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="480"
+                android:endY="480"
+                android:startX="32"
+                android:startY="32"
+                android:type="linear">
+                <item
+                    android:color="#FF3D6850"
+                    android:offset="0" />
+                <item
+                    android:color="#FF234534"
+                    android:offset="0.6" />
+                <item
+                    android:color="#CCC87442"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner Radial Glow -->
+    <path
+        android:pathData="M 148,32 C 64,32 32,64 32,148 L 32,364 C 32,448 64,480 148,480 L 364,480 C 448,480 480,448 480,364 L 480,148 C 480,64 448,32 364,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="211.2"
+                android:centerY="188.8"
+                android:gradientRadius="291.2"
+                android:type="radial">
+                <item
+                    android:color="#403A7255"
+                    android:offset="0" />
+                <item
+                    android:color="#000F241B"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Fine Inner Thread / Archival Double Line Accent -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 152,46 C 74,46 46,74 46,152 L 46,360 C 46,438 74,466 152,466 L 360,466 C 438,466 466,438 466,360 L 466,152 C 466,74 438,46 360,46 Z"
+        android:strokeAlpha="0.08"
+        android:strokeColor="#FFFAF8F5"
+        android:strokeWidth="2" />
+
+    <!-- Editorial Refined Letter 'k' -->
+    <path android:pathData="M 142,110 C 142,96 154,90 172,90 C 190,90 202,98 202,116 L 202,260 C 226,232 260,196 296,168 C 316,152 336,142 356,142 C 374,142 386,154 386,172 C 386,188 372,202 350,220 L 264,286 L 354,382 C 372,400 388,410 404,410 L 404,424 C 392,428 376,430 360,430 C 334,430 314,416 296,394 L 232,312 L 202,340 L 202,396 C 202,414 212,422 230,422 L 230,428 L 136,428 L 136,422 C 154,422 164,414 164,396 L 164,126 C 164,116 154,110 142,110 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="270"
+                android:endY="430"
+                android:startX="270"
+                android:startY="90"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0" />
+                <item
+                    android:color="#FFF2EDE4"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Terracotta Amber 'Chốt Kèo' 4-Point Sparkle Badge -->
+    <path android:pathData="M 406,82 Q 406,112 436,112 Q 406,112 406,142 Q 406,112 376,112 Q 406,112 406,82 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="436"
+                android:endY="142"
+                android:startX="376"
+                android:startY="82"
+                android:type="linear">
+                <item
+                    android:color="#FFF6AE6D"
+                    android:offset="0" />
+                <item
+                    android:color="#FFC87442"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center Radiance Core -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 402.5,112 a 3.5,3.5 0 1,0 7,0 a 3.5,3.5 0 1,0 -7,0 Z" />
+</vector>

@@ -3,6 +3,8 @@ package com.uzuu.letplay.di
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.uzuu.letplay.composition.config.NetworkConfig
+import com.uzuu.letplay.composition.keo.GoogleServerClientId
+import com.uzuu.letplay.composition.keo.KeoBaseUrl
 import com.uzuu.letplay.config.AppConfig
 import com.uzuu.letplay.domain.session.SessionManager
 import com.uzuu.letplay.session.DataStoreSessionManager
@@ -34,6 +36,12 @@ object AppModule {
 
     @Provides @Singleton
     fun networkConfig(config: AppConfig): NetworkConfig = NetworkConfig(config.apiBaseUrl)
+
+    @Provides @Singleton @KeoBaseUrl
+    fun keoBaseUrl(config: AppConfig): String = config.letsPlayApiBaseUrl
+
+    @Provides @Singleton @GoogleServerClientId
+    fun googleServerClientId(config: AppConfig): String = config.googleServerClientId
 
     @Provides @Singleton
     fun dispatchers(): DispatcherProvider = DefaultDispatcherProvider()

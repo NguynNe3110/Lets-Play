@@ -5,6 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 val LightColorScheme = lightColorScheme(
@@ -55,14 +59,99 @@ val DarkColorScheme = darkColorScheme(
     onError = DarkBackground
 )
 
+@Immutable
+data class LetsPlayExtendedColors(
+    val paper: Color = IvoryWhite,
+    val paleGreen: Color = SoftGreen,
+    val primaryDark: Color = Green450,
+    val tertiaryText: Color = Neutral450,
+    val line: Color = Neutral150,
+    val inputBorder: Color = Neutral250,
+    val subtleBorder: Color = Neutral200,
+    val orange: Color = AccentRust,
+    val dangerSurface: Color = Orange50,
+    val dangerBorder: Color = Orange150,
+    val peach: Color = Peach,
+    val onPeach: Color = Orange350,
+    val purple: Color = Lavender,
+    val onPurple: Color = Purple150,
+    val reactionMineBackground: Color = Green100,
+    val reactionMineBorder: Color = Green200,
+    val scrim: Color = ScrimLight,
+    val photoOverlay: Color = PhotoOverlayLight,
+    val cameraStage: Color = Neutral200,
+    val navBarBackground: Color = NavBarBgLight,
+    val navBarBorder: Color = NavBarBorderLight,
+    val shadow: Color = ShadowLight,
+    val avatarPalette: List<Color> = LightAvatarPalette
+)
+
+private val LightAvatarPalette = listOf(
+    Green150,
+    Peach,
+    Lavender,
+    Teal50,
+    Sand50,
+    Brown50
+)
+
+private val DarkAvatarPalette = listOf(
+    Green400,
+    Brown150,
+    Purple200,
+    Teal100,
+    Sand100,
+    Brown100
+)
+
+val LightLetsPlayColors = LetsPlayExtendedColors()
+
+val DarkLetsPlayColors = LetsPlayExtendedColors(
+    paper = Neutral800,
+    paleGreen = Green500,
+    primaryDark = GreenMedium,
+    tertiaryText = Neutral300,
+    line = Neutral600,
+    inputBorder = Neutral500,
+    subtleBorder = Neutral550,
+    orange = Orange250,
+    dangerSurface = Orange450,
+    dangerBorder = Orange400,
+    peach = Brown200,
+    onPeach = Orange200,
+    purple = Purple250,
+    onPurple = Purple100,
+    reactionMineBackground = Green350,
+    reactionMineBorder = Green250,
+    scrim = ScrimDark,
+    photoOverlay = PhotoOverlayDark,
+    cameraStage = Neutral750,
+    navBarBackground = NavBarBgDark,
+    navBarBorder = NavBarBorderDark,
+    shadow = ShadowDark,
+    avatarPalette = DarkAvatarPalette
+)
+
+val LocalLetsPlayColors = staticCompositionLocalOf { LightLetsPlayColors }
+
+object LetsPlayThemeTokens {
+    val colors: LetsPlayExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalLetsPlayColors.current
+}
+
 @Composable
 fun LetsPlayTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val extendedColors = if (darkTheme) DarkLetsPlayColors else LightLetsPlayColors
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        content = content
-    )
+    CompositionLocalProvider(LocalLetsPlayColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            content = content
+        )
+    }
 }
 
 /**

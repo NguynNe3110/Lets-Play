@@ -1,12 +1,12 @@
 # Let’s Play
 
-Native Android app for planning outings, shared expenses, and photo memories. This is the Kotlin migration target for the React Native app, forked from [Kotlin-multi-module](https://github.com/NguynNe3110/Kotlin-multi-module).
+Native Android app for planning outings, shared expenses, and photo memories. This is the Kotlin/Compose migration target for the Flutter app, forked from [Kotlin-multi-module](https://github.com/NguynNe3110/Kotlin-multi-module).
 
-[Tiếng Việt](README.vi.md) · [Migration plan](docs/migration/README.md) · [Product documents](docs/README.md) · [Contributing](CONTRIBUTING.md)
+[Tiếng Việt](README.vi.md) · [Migration requirements](docs/requirements/2026-12-07-flutter-to-kotlin-migration.md) · [Product documents](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## Current status
 
-LetsPlay includes a main tab shell and domain rules for outing plans and shared expenses. It also includes the upstream Todo/Users examples and [REST practice flows for auth and products](docs/rest-api-integration-plan.md). The LetsPlay backend integration is tracked in the [migration plan](docs/migration/README.md).
+LetsPlay includes a main tab shell and domain rules for outing plans and shared expenses. It also includes the upstream Todo/Users examples and [REST practice flows for auth and products](docs/architecture.md#composition-chuyên-trách-di-app-vẫn-có-bindings-cấp-ứng-dụng). The LetsPlay backend integration is tracked in the [migration requirements](docs/requirements/2026-12-07-flutter-to-kotlin-migration.md).
 
 ## Project configuration
 
@@ -22,7 +22,7 @@ LetsPlay includes a main tab shell and domain rules for outing plans and shared 
 | `prodDebug` | `com.uzuu.letplay.debug` |
 | `prodRelease` | `com.uzuu.letplay` |
 
-Use `devDebug` for local development. Its ID is separate from the documented React Native release/debug IDs. Production IDs follow the source app; signing, versioning, and data migration must be resolved before distributing an update over the React Native app.
+Use `devDebug` for local development. Before distributing an update over an existing app, verify application IDs, signing, versioning and data migration against the actual source release.
 
 ## Getting started
 
@@ -45,7 +45,7 @@ On macOS/Linux use `./gradlew`. APK: `app/build/outputs/apk/dev/debug/app-dev-de
 
 Six modules organize the app: `app` (Compose, navigation, session and runtime config), `composition` (Hilt bindings for network, repositories and use cases), `domain` (business contracts and use cases), `data` (API, DTOs and repositories), `shared` (errors, results and coroutine utilities), and `resources` (theme, colors and strings).
 
-See the [DI modularization notes](docs/di-modularization-plan.md) for the dependency graph.
+`app → composition/domain/shared/resources`; `composition → data/domain/shared`; `data → domain/shared`; `domain → shared`. See the [architecture and DI guide](docs/architecture.md) for ownership and source boundary rules.
 
 ## API and release configuration
 
@@ -63,4 +63,4 @@ See [testing](docs/testing.md) for individual gates, reports and validation limi
 
 ## License and origin
 
-Keep the inherited [MIT license notice](LICENSE) with reused code. Architecture notes and diagrams inherited from Kotlin-multi-module describe starter infrastructure. Documents under `docs/react-native-source` are migration references.
+Keep the inherited [MIT license notice](LICENSE) with reused code. Architecture notes and diagrams inherited from Kotlin-multi-module describe starter infrastructure. Flutter requirements, React Native evidence snapshots and HTML prototypes are migration references; start at [docs/README.md](docs/README.md).

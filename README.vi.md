@@ -1,12 +1,12 @@
 # Let’s Play
 
-Ứng dụng Android Kotlin để lên kế hoạch đi chơi, chia chi phí và lưu khoảnh khắc. Đây là project đích chuyển từ React Native, được fork từ [Kotlin-multi-module](https://github.com/NguynNe3110/Kotlin-multi-module).
+Ứng dụng Android Kotlin để lên kế hoạch đi chơi, chia chi phí và lưu khoảnh khắc. Đây là project đích chuyển từ Flutter sang Kotlin/Compose, được fork từ [Kotlin-multi-module](https://github.com/NguynNe3110/Kotlin-multi-module).
 
-[English](README.md) · [Kế hoạch chuyển đổi](docs/migration/README.md) · [Tài liệu sản phẩm](docs/README.md) · [Đóng góp](CONTRIBUTING.md)
+[English](README.md) · [Yêu cầu chuyển đổi](docs/requirements/2026-12-07-flutter-to-kotlin-migration.md) · [Tài liệu sản phẩm](docs/README.md) · [Đóng góp](CONTRIBUTING.md)
 
 ## Hiện trạng
 
-LetsPlay đã có màn hình chính với các tab và quy tắc nghiệp vụ cho kế hoạch đi chơi và chia chi phí. Code kế thừa gồm ví dụ Todo/Users và [luồng REST mẫu cho đăng nhập và sản phẩm](docs/rest-api-integration-plan.md). Tích hợp backend LetsPlay được theo dõi trong [kế hoạch chuyển đổi](docs/migration/README.md).
+LetsPlay đã có màn hình chính với các tab và quy tắc nghiệp vụ cho kế hoạch đi chơi và chia chi phí. Code kế thừa gồm ví dụ Todo/Users và [luồng REST mẫu cho đăng nhập và sản phẩm](docs/architecture.md#composition-chuyên-trách-di-app-vẫn-có-bindings-cấp-ứng-dụng). Tích hợp backend LetsPlay được theo dõi trong [yêu cầu chuyển đổi](docs/requirements/2026-12-07-flutter-to-kotlin-migration.md).
 
 ## Cấu hình project
 
@@ -22,7 +22,7 @@ LetsPlay đã có màn hình chính với các tab và quy tắc nghiệp vụ c
 | `prodDebug` | `com.uzuu.letplay.debug` |
 | `prodRelease` | `com.uzuu.letplay` |
 
-Dùng `devDebug` khi phát triển: ID này tách biệt với ID release/debug của app React Native đã ghi trong tài liệu. ID production theo source app; cần xử lý signing, version và chuyển dữ liệu trước khi phát hành bản cập nhật đè app React Native.
+Dùng `devDebug` khi phát triển. Trước khi phát hành bản cập nhật đè app đã có, cần đối chiếu application ID, signing, version và chuyển dữ liệu với bản nguồn thực tế.
 
 ## Bắt đầu
 
@@ -45,7 +45,7 @@ Trên macOS/Linux dùng `./gradlew`. APK: `app/build/outputs/apk/dev/debug/app-d
 
 Dự án có sáu module gồm `app` (Compose, điều hướng, session và cấu hình runtime), `composition` (Hilt wiring cho network, repository và use case), `domain` (contract và use case nghiệp vụ), `data` (API, DTO và repository), `shared` (lỗi, kết quả và tiện ích coroutine), `resources` (theme, màu và chuỗi).
 
-Xem [tài liệu tổ chức DI](docs/di-modularization-plan.md) để biết quan hệ phụ thuộc giữa các module.
+`app → composition/domain/shared/resources`; `composition → data/domain/shared`; `data → domain/shared`; `domain → shared`. Xem [kiến trúc và DI](docs/architecture.md) để biết ownership và ranh giới source.
 
 ## API và phát hành
 
@@ -63,4 +63,4 @@ Xem [testing](docs/testing.md) để biết từng gate, report và giới hạn
 
 ## License và nguồn gốc
 
-Giữ [MIT license notice](LICENSE) cùng mã tái sử dụng. Các sơ đồ/tài liệu kiến trúc kế thừa từ Kotlin-multi-module mô tả hạ tầng base. Tài liệu trong `docs/react-native-source` là tham chiếu cho chuyển đổi.
+Giữ [MIT license notice](LICENSE) cùng mã tái sử dụng. Các sơ đồ/tài liệu kiến trúc kế thừa từ Kotlin-multi-module mô tả hạ tầng base. Yêu cầu Flutter, snapshot bằng chứng React Native và prototype HTML là tham chiếu cho chuyển đổi; bắt đầu tại [docs/README.md](docs/README.md).
