@@ -6,6 +6,9 @@ package com.uzuu.letplay.shared.extension
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.result.Result
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 
 fun <T> Result<T>.getOrThrow(): T = when (this) {
     is Result.Success -> data
@@ -19,6 +22,12 @@ suspend inline fun <T> runCatchingApp(crossinline action: suspend () -> T): Resu
 } catch (throwable: Throwable) {
     Result.Failure(AppException.from(throwable))
 }
+
+fun <T> Flow<T>.asAppResult(): Flow<Result<T>> = map<T, Result<T>> { Result.Success(it) }
+    .catch { throwable ->
+        if (throwable is CancellationException) throw throwable
+        emit(Result.Failure(AppException.from(throwable)))
+    }
 
 /**
  * Extension functions giúp thao tác với Result<T> một cách fluent & gọn gàng.

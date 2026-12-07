@@ -8,7 +8,6 @@ import com.uzuu.letplay.domain.model.RoomSettlementStatus
 import com.uzuu.letplay.domain.repository.RoomExpenseRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
 import com.uzuu.letplay.domain.usecase.base.BaseOutput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
 import com.uzuu.letplay.domain.usecase.base.NoOutput
 import com.uzuu.letplay.domain.usecase.base.requireCondition
 import com.uzuu.letplay.domain.usecase.base.requireMaxLength
@@ -17,14 +16,10 @@ import com.uzuu.letplay.domain.usecase.base.requireNonNegative
 import com.uzuu.letplay.domain.usecase.base.requireOptionalTrimmedMax
 import com.uzuu.letplay.domain.usecase.base.requirePositive
 import com.uzuu.letplay.domain.usecase.room.RoomIdInput
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 private const val MAX_EXPENSE_TITLE_LENGTH = 160
 private const val MAX_EXPENSE_NOTE_LENGTH = 1000
@@ -99,62 +94,36 @@ private fun validateExpensePayload(
     return cleanTitle to cleanNote
 }
 
-class GetRoomExpensesUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<RoomIdInput, RoomExpensesOutput>(dispatcher, logger, errorMapper) {
+class GetRoomExpensesUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
 
-    override suspend fun execute(params: RoomIdInput): RoomExpensesOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        return RoomExpensesOutput(repository.getRoomExpenses(roomId).getOrThrow())
+    suspend operator fun invoke(params: RoomIdInput): Result<RoomExpensesOutput> = invoke(params.roomId)
+
+    suspend operator fun invoke(roomId: String): Result<RoomExpensesOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        RoomExpensesOutput(repository.getRoomExpenses(cleanRoomId).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String): Result<RoomExpensesOutput> = invoke(RoomIdInput(roomId))
 }
 
-class GetMyExpensesUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<RoomIdInput, MyExpensesOutput>(dispatcher, logger, errorMapper) {
+class GetMyExpensesUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
 
-    override suspend fun execute(params: RoomIdInput): MyExpensesOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        return MyExpensesOutput(repository.getMyExpenses(roomId).getOrThrow())
+    suspend operator fun invoke(params: RoomIdInput): Result<MyExpensesOutput> = invoke(params.roomId)
+
+    suspend operator fun invoke(roomId: String): Result<MyExpensesOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        MyExpensesOutput(repository.getMyExpenses(cleanRoomId).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String): Result<MyExpensesOutput> = invoke(RoomIdInput(roomId))
 }
 
-class CreateExpenseUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<CreateExpenseInput, RoomExpenseOutput>(dispatcher, logger, errorMapper) {
+class CreateExpenseUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
 
-    override suspend fun execute(params: CreateExpenseInput): RoomExpenseOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val (title, note) = validateExpensePayload(
-            title = params.title,
-            totalAmount = params.totalAmount,
-            payers = params.payers,
-            shares = params.shares,
-            note = params.note
-        )
-        val created = repository.createExpense(
-            roomId = roomId,
-            title = title,
-            totalAmount = params.totalAmount,
-            payers = params.payers,
-            shares = params.shares,
-            note = note
-        ).getOrThrow()
-        return RoomExpenseOutput(created)
-    }
+    suspend operator fun invoke(params: CreateExpenseInput): Result<RoomExpenseOutput> = invoke(
+        roomId = params.roomId,
+        title = params.title,
+        totalAmount = params.totalAmount,
+        payers = params.payers,
+        shares = params.shares,
+        note = params.note
+    )
 
     suspend operator fun invoke(
         roomId: String,
@@ -163,46 +132,38 @@ class CreateExpenseUseCase(
         payers: List<RoomExpenseAllocation>,
         shares: List<RoomExpenseAllocation>,
         note: String? = null
-    ): Result<RoomExpenseOutput> = invoke(
-        CreateExpenseInput(
-            roomId = roomId,
+    ): Result<RoomExpenseOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val (cleanTitle, cleanNote) = validateExpensePayload(
             title = title,
             totalAmount = totalAmount,
             payers = payers,
             shares = shares,
             note = note
         )
-    )
+        val created = repository.createExpense(
+            roomId = cleanRoomId,
+            title = cleanTitle,
+            totalAmount = totalAmount,
+            payers = payers,
+            shares = shares,
+            note = cleanNote
+        ).getOrThrow()
+        RoomExpenseOutput(created)
+    }
 }
 
-class UpdateExpenseUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateExpenseInput, RoomExpenseOutput>(dispatcher, logger, errorMapper) {
+class UpdateExpenseUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
 
-    override suspend fun execute(params: UpdateExpenseInput): RoomExpenseOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val expenseId = requireNonBlank(params.expenseId, field = "expenseId")
-        val (title, note) = validateExpensePayload(
-            title = params.title,
-            totalAmount = params.totalAmount,
-            payers = params.payers,
-            shares = params.shares,
-            note = params.note
-        )
-        val updated = repository.updateExpense(
-            roomId = roomId,
-            expenseId = expenseId,
-            title = title,
-            totalAmount = params.totalAmount,
-            payers = params.payers,
-            shares = params.shares,
-            note = note
-        ).getOrThrow()
-        return RoomExpenseOutput(updated)
-    }
+    suspend operator fun invoke(params: UpdateExpenseInput): Result<RoomExpenseOutput> = invoke(
+        roomId = params.roomId,
+        expenseId = params.expenseId,
+        title = params.title,
+        totalAmount = params.totalAmount,
+        payers = params.payers,
+        shares = params.shares,
+        note = params.note
+    )
 
     suspend operator fun invoke(
         roomId: String,
@@ -212,101 +173,98 @@ class UpdateExpenseUseCase(
         payers: List<RoomExpenseAllocation>,
         shares: List<RoomExpenseAllocation>,
         note: String? = null
-    ): Result<RoomExpenseOutput> = invoke(
-        UpdateExpenseInput(
-            roomId = roomId,
-            expenseId = expenseId,
+    ): Result<RoomExpenseOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanExpenseId = requireNonBlank(expenseId, field = "expenseId")
+        val (cleanTitle, cleanNote) = validateExpensePayload(
             title = title,
             totalAmount = totalAmount,
             payers = payers,
             shares = shares,
             note = note
         )
+        val updated = repository.updateExpense(
+            roomId = cleanRoomId,
+            expenseId = cleanExpenseId,
+            title = cleanTitle,
+            totalAmount = totalAmount,
+            payers = payers,
+            shares = shares,
+            note = cleanNote
+        ).getOrThrow()
+        RoomExpenseOutput(updated)
+    }
+}
+
+class DeleteExpenseUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
+
+    suspend operator fun invoke(params: DeleteExpenseInput): Result<NoOutput> = invoke(roomId = params.roomId, expenseId = params.expenseId)
+
+    suspend operator fun invoke(roomId: String, expenseId: String): Result<NoOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanExpenseId = requireNonBlank(expenseId, field = "expenseId")
+        repository.deleteExpense(roomId = cleanRoomId, expenseId = cleanExpenseId).getOrThrow()
+        NoOutput
+    }
+}
+
+class CreateSettlementUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
+
+    suspend operator fun invoke(params: CreateSettlementInput): Result<RoomExpensesOutput> = invoke(
+        roomId = params.roomId,
+        fromMembershipId = params.fromMembershipId,
+        toMembershipId = params.toMembershipId,
+        amount = params.amount
     )
-}
-
-class DeleteExpenseUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<DeleteExpenseInput, NoOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: DeleteExpenseInput): NoOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val expenseId = requireNonBlank(params.expenseId, field = "expenseId")
-        repository.deleteExpense(roomId = roomId, expenseId = expenseId).getOrThrow()
-        return NoOutput
-    }
-
-    suspend operator fun invoke(roomId: String, expenseId: String): Result<NoOutput> =
-        invoke(DeleteExpenseInput(roomId = roomId, expenseId = expenseId))
-}
-
-class CreateSettlementUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<CreateSettlementInput, RoomExpensesOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: CreateSettlementInput): RoomExpensesOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val fromId = requireNonBlank(params.fromMembershipId, field = "fromMembershipId")
-        val toId = requireNonBlank(params.toMembershipId, field = "toMembershipId")
-        requireCondition(
-            fromId != toId,
-            field = "toMembershipId",
-            code = "SAME_MEMBERSHIP",
-            message = "Sender and receiver must be different members"
-        )
-        requirePositive(params.amount, field = "amount")
-        return RoomExpensesOutput(
-            repository.createSettlement(
-                roomId = roomId,
-                fromMembershipId = fromId,
-                toMembershipId = toId,
-                amount = params.amount
-            ).getOrThrow()
-        )
-    }
 
     suspend operator fun invoke(
         roomId: String,
         fromMembershipId: String,
         toMembershipId: String,
         amount: Long
-    ): Result<RoomExpensesOutput> = invoke(
-        CreateSettlementInput(
-            roomId = roomId,
-            fromMembershipId = fromMembershipId,
-            toMembershipId = toMembershipId,
-            amount = amount
-        )
-    )
-}
-
-class UpdateSettlementStatusUseCase(
-    private val repository: RoomExpenseRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateSettlementStatusInput, RoomExpensesOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: UpdateSettlementStatusInput): RoomExpensesOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val settlementId = requireNonBlank(params.settlementId, field = "settlementId")
+    ): Result<RoomExpensesOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val fromId = requireNonBlank(fromMembershipId, field = "fromMembershipId")
+        val toId = requireNonBlank(toMembershipId, field = "toMembershipId")
         requireCondition(
-            params.status != RoomSettlementStatus.UNKNOWN,
-            field = "status",
-            code = "INVALID_SETTLEMENT_STATUS",
-            message = "Settlement status must not be UNKNOWN"
+            fromId != toId,
+            field = "toMembershipId",
+            code = "SAME_MEMBERSHIP",
+            message = "Sender and receiver must be different members"
         )
-        return RoomExpensesOutput(
-            repository.updateSettlementStatus(roomId = roomId, settlementId = settlementId, status = params.status).getOrThrow()
+        requirePositive(amount, field = "amount")
+        RoomExpensesOutput(
+            repository.createSettlement(
+                roomId = cleanRoomId,
+                fromMembershipId = fromId,
+                toMembershipId = toId,
+                amount = amount
+            ).getOrThrow()
         )
     }
+}
+
+class UpdateSettlementStatusUseCase @Inject constructor(private val repository: RoomExpenseRepository) {
+
+    suspend operator fun invoke(params: UpdateSettlementStatusInput): Result<RoomExpensesOutput> =
+        invoke(roomId = params.roomId, settlementId = params.settlementId, status = params.status)
 
     suspend operator fun invoke(roomId: String, settlementId: String, status: RoomSettlementStatus): Result<RoomExpensesOutput> =
-        invoke(UpdateSettlementStatusInput(roomId = roomId, settlementId = settlementId, status = status))
+        runCatchingApp {
+            val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+            val cleanSettlementId = requireNonBlank(settlementId, field = "settlementId")
+            requireCondition(
+                status != RoomSettlementStatus.UNKNOWN,
+                field = "status",
+                code = "INVALID_SETTLEMENT_STATUS",
+                message = "Settlement status must not be UNKNOWN"
+            )
+            RoomExpensesOutput(
+                repository.updateSettlementStatus(
+                    roomId = cleanRoomId,
+                    settlementId = cleanSettlementId,
+                    status = status
+                ).getOrThrow()
+            )
+        }
 }

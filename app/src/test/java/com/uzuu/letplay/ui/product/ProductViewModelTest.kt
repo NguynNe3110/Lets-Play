@@ -12,7 +12,6 @@ import com.uzuu.letplay.domain.usecase.GetProductsUseCase
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.DefaultErrorMapper
 import com.uzuu.letplay.shared.error.NetworkErrorKind
-import com.uzuu.letplay.shared.logging.NoOpLogger
 import com.uzuu.letplay.shared.result.Result
 import com.uzuu.letplay.testing.retainForCleanup
 import kotlin.test.AfterTest
@@ -30,7 +29,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
@@ -54,18 +52,8 @@ class ProductViewModelTest {
     }
 
     private fun createModel(): ProductViewModel {
-        val getProductsUseCase = GetProductsUseCase(
-            repository = repository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
-        val getCategoriesUseCase = GetCategoriesUseCase(
-            repository = repository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
+        val getProductsUseCase = GetProductsUseCase(repository = repository)
+        val getCategoriesUseCase = GetCategoriesUseCase(repository = repository)
         return ProductViewModel(
             getProductsUseCase = getProductsUseCase,
             getCategoriesUseCase = getCategoriesUseCase,

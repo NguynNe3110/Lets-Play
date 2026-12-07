@@ -42,7 +42,7 @@ class OnboardingViewModelTest {
     }
 
     private fun createModel() = OnboardingViewModel(
-        SaveIsFirstLaunchAppUseCase(repository, dispatcher)
+        SaveIsFirstLaunchAppUseCase(repository)
     ).also { store.retainForCleanup("onboarding", it) }
 
     @Test

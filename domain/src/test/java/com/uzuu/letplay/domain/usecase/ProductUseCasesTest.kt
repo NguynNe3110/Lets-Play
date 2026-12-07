@@ -6,7 +6,6 @@ import com.uzuu.letplay.domain.model.PaginationMetadata
 import com.uzuu.letplay.domain.model.Product
 import com.uzuu.letplay.domain.model.ProductFilter
 import com.uzuu.letplay.domain.repository.ProductRepository
-import com.uzuu.letplay.domain.usecase.base.NoInput
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.result.Result
 import kotlin.test.Test
@@ -15,7 +14,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class ProductUseCasesTest {
@@ -101,7 +99,7 @@ class ProductUseCasesTest {
             PagedResult(items = listOf(expectedProduct), pagination = pagination)
         )
 
-        val useCase = GetProductsUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductsUseCase(fakeRepo)
         val result = useCase(GetProductsInput(page = 1, pageSize = 10))
 
         assertIs<Result.Success<GetProductsOutput>>(result)
@@ -120,7 +118,7 @@ class ProductUseCasesTest {
         val pagination = PaginationMetadata(2, 20, 50, 3, true, true)
         fakeRepo.productsResult = Result.Success(PagedResult(emptyList(), pagination))
 
-        val useCase = GetProductsUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductsUseCase(fakeRepo)
         val filter = ProductFilter(
             query = "key",
             categoryId = "cat-1",
@@ -141,7 +139,7 @@ class ProductUseCasesTest {
     @Test
     fun getProductsUseCaseValidatesInvalidPagingParameters() = runTest {
         val fakeRepo = FakeProductRepository()
-        val useCase = GetProductsUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductsUseCase(fakeRepo)
 
         val zeroPageResult = useCase(GetProductsInput(page = 0, pageSize = 10))
         assertIs<Result.Failure>(zeroPageResult)
@@ -160,7 +158,7 @@ class ProductUseCasesTest {
         val expectedError = AppException.ServerError(httpCode = 500, message = "Internal Server Error")
         fakeRepo.productsResult = Result.Failure(expectedError)
 
-        val useCase = GetProductsUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductsUseCase(fakeRepo)
         val result = useCase(GetProductsInput())
 
         assertIs<Result.Failure>(result)
@@ -172,11 +170,12 @@ class ProductUseCasesTest {
         val fakeRepo = object : ProductRepository {
             override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> =
                 throw CancellationException("Operation cancelled")
+
             override suspend fun getProductById(id: String): Result<Product> = error("Not implemented")
             override suspend fun getCategories(): Result<List<Category>> = error("Not implemented")
         }
 
-        val useCase = GetProductsUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductsUseCase(fakeRepo)
         assertFailsWith<CancellationException> {
             useCase(GetProductsInput())
         }
@@ -192,7 +191,7 @@ class ProductUseCasesTest {
         val expected = sampleProduct(id = "prod-42", name = "Wireless Mouse", price = 650_000L)
         fakeRepo.productDetailResult = Result.Success(expected)
 
-        val useCase = GetProductDetailUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductDetailUseCase(fakeRepo)
         val result = useCase("prod-42")
 
         assertIs<Result.Success<GetProductDetailOutput>>(result)
@@ -206,7 +205,7 @@ class ProductUseCasesTest {
     @Test
     fun getProductDetailUseCaseValidatesBlankId() = runTest {
         val fakeRepo = FakeProductRepository()
-        val useCase = GetProductDetailUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductDetailUseCase(fakeRepo)
 
         val emptyResult = useCase(GetProductDetailInput(""))
         assertIs<Result.Failure>(emptyResult)
@@ -225,7 +224,7 @@ class ProductUseCasesTest {
         val notFoundError = AppException.ServerError(httpCode = 404, message = "Product not found")
         fakeRepo.productDetailResult = Result.Failure(notFoundError)
 
-        val useCase = GetProductDetailUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetProductDetailUseCase(fakeRepo)
         val result = useCase("missing-id")
 
         assertIs<Result.Failure>(result)
@@ -246,7 +245,7 @@ class ProductUseCasesTest {
         )
         fakeRepo.categoriesResult = Result.Success(categories)
 
-        val useCase = GetCategoriesUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetCategoriesUseCase(fakeRepo)
         val result = useCase()
 
         assertIs<Result.Success<GetCategoriesOutput>>(result)
@@ -254,11 +253,6 @@ class ProductUseCasesTest {
         assertEquals(3, result.data.size) // via List delegation
         assertEquals("cat-1", result.data[0].id)
         assertEquals("Laptops", result.data[0].name)
-
-        // Also test with explicit NoInput
-        val explicitResult = useCase(NoInput)
-        assertIs<Result.Success<GetCategoriesOutput>>(explicitResult)
-        assertEquals(3, explicitResult.data.categories.size)
     }
 
     @Test
@@ -267,7 +261,7 @@ class ProductUseCasesTest {
         val networkError = AppException.NetworkError(message = "Network unavailable")
         fakeRepo.categoriesResult = Result.Failure(networkError)
 
-        val useCase = GetCategoriesUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetCategoriesUseCase(fakeRepo)
         val result = useCase()
 
         assertIs<Result.Failure>(result)

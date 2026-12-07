@@ -12,7 +12,6 @@ import com.uzuu.letplay.shared.result.Result
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class RoomExpenseUseCasesTest {
@@ -61,16 +60,15 @@ class RoomExpenseUseCasesTest {
 
     @Test
     fun expenseAndSettlementUseCasesValidateAmountsAndStatus() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = FakeRoomExpenseRepository()
 
-        val getExpenses = GetRoomExpensesUseCase(repo, dispatcher)
-        val getMyExpenses = GetMyExpensesUseCase(repo, dispatcher)
-        val createExpense = CreateExpenseUseCase(repo, dispatcher)
-        val updateExpense = UpdateExpenseUseCase(repo, dispatcher)
-        val deleteExpense = DeleteExpenseUseCase(repo, dispatcher)
-        val createSettlement = CreateSettlementUseCase(repo, dispatcher)
-        val updateSettlementStatus = UpdateSettlementStatusUseCase(repo, dispatcher)
+        val getExpenses = GetRoomExpensesUseCase(repo)
+        val getMyExpenses = GetMyExpensesUseCase(repo)
+        val createExpense = CreateExpenseUseCase(repo)
+        val updateExpense = UpdateExpenseUseCase(repo)
+        val deleteExpense = DeleteExpenseUseCase(repo)
+        val createSettlement = CreateSettlementUseCase(repo)
+        val updateSettlementStatus = UpdateSettlementStatusUseCase(repo)
 
         val payers = listOf(RoomExpenseAllocation(membershipId = "m1", amount = 200_000L))
         val shares = listOf(

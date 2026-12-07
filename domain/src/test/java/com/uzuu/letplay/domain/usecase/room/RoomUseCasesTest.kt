@@ -27,7 +27,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class RoomUseCasesTest {
@@ -190,25 +189,24 @@ class RoomUseCasesTest {
 
     @Test
     fun membershipAndIntegrationUseCasesExecuteAndValidate() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = FakeRoomRepo()
         assertFalse(repo.sampleRoom.toString().contains("one-time-guest-secret"))
 
-        val createRoom = CreateRoomUseCase(repo, dispatcher)
-        val getAccountRooms = GetAccountRoomsUseCase(repo, dispatcher)
-        val getMyRooms = GetMyRoomsUseCase(repo, dispatcher)
-        val previewRoom = PreviewRoomUseCase(repo, dispatcher)
-        val joinRoom = JoinRoomUseCase(repo, dispatcher)
-        val getRoom = GetRoomUseCase(repo, dispatcher)
-        val claimRoom = ClaimRoomUseCase(repo, dispatcher)
-        val leaveRoom = LeaveRoomUseCase(repo, dispatcher)
-        val removeMember = RemoveRoomMemberUseCase(repo, dispatcher)
-        val endRoom = EndRoomUseCase(repo, dispatcher)
-        val reopenRoom = ReopenRoomUseCase(repo, dispatcher)
-        val watchEvents = WatchRoomEventsUseCase(repo, dispatcher)
-        val getCalendar = GetCalendarLinkUseCase(repo, dispatcher)
-        val saveCalendar = SaveCalendarLinkUseCase(repo, dispatcher)
-        val registerPush = RegisterPushSubscriptionUseCase(repo, dispatcher)
+        val createRoom = CreateRoomUseCase(repo)
+        val getAccountRooms = GetAccountRoomsUseCase(repo)
+        val getMyRooms = GetMyRoomsUseCase(repo)
+        val previewRoom = PreviewRoomUseCase(repo)
+        val joinRoom = JoinRoomUseCase(repo)
+        val getRoom = GetRoomUseCase(repo)
+        val claimRoom = ClaimRoomUseCase(repo)
+        val leaveRoom = LeaveRoomUseCase(repo)
+        val removeMember = RemoveRoomMemberUseCase(repo)
+        val endRoom = EndRoomUseCase(repo)
+        val reopenRoom = ReopenRoomUseCase(repo)
+        val watchEvents = WatchRoomEventsUseCase(repo)
+        val getCalendar = GetCalendarLinkUseCase(repo)
+        val saveCalendar = SaveCalendarLinkUseCase(repo)
+        val registerPush = RegisterPushSubscriptionUseCase(repo)
 
         assertIs<Result.Failure>(previewRoom("AB1"))
         assertIs<Result.Success<RoomOutput>>(createRoom("req-1", "guest-1", " An ", " Dalat "))
@@ -233,31 +231,30 @@ class RoomUseCasesTest {
 
     @Test
     fun proposalAvailabilityAndCollaborationUseCasesEnforceRules() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = FakeRoomRepo()
 
-        val createProposal = CreateProposalUseCase(repo, dispatcher)
-        val updateProposal = UpdateProposalUseCase(repo, dispatcher)
-        val deleteProposal = DeleteProposalUseCase(repo, dispatcher)
-        val setVote = SetMyProposalVoteUseCase(repo, dispatcher)
-        val toggleVote = ToggleProposalVoteUseCase(repo, dispatcher)
-        val addProposalComment = AddProposalCommentUseCase(repo, dispatcher)
-        val changePhase = ChangeRoomPhaseUseCase(repo, dispatcher)
-        val updateItinerary = UpdateItineraryUseCase(repo, dispatcher)
-        val updateCompletion = UpdateProposalCompletionUseCase(repo, dispatcher)
+        val createProposal = CreateProposalUseCase(repo)
+        val updateProposal = UpdateProposalUseCase(repo)
+        val deleteProposal = DeleteProposalUseCase(repo)
+        val setVote = SetMyProposalVoteUseCase(repo)
+        val toggleVote = ToggleProposalVoteUseCase(repo)
+        val addProposalComment = AddProposalCommentUseCase(repo)
+        val changePhase = ChangeRoomPhaseUseCase(repo)
+        val updateItinerary = UpdateItineraryUseCase(repo)
+        val updateCompletion = UpdateProposalCompletionUseCase(repo)
 
-        val updateOptions = UpdateAvailabilityOptionsUseCase(repo, dispatcher)
-        val addSlots = AddAvailabilitySlotsUseCase(repo, dispatcher)
-        val updateAvailability = UpdateMyAvailabilityUseCase(repo, dispatcher)
-        val addSlotComment = AddAvailabilityCommentUseCase(repo, dispatcher)
-        val selectSlot = SelectAvailabilitySlotUseCase(repo, dispatcher)
+        val updateOptions = UpdateAvailabilityOptionsUseCase(repo)
+        val addSlots = AddAvailabilitySlotsUseCase(repo)
+        val updateAvailability = UpdateMyAvailabilityUseCase(repo)
+        val addSlotComment = AddAvailabilityCommentUseCase(repo)
+        val selectSlot = SelectAvailabilitySlotUseCase(repo)
 
-        val getCollab = GetRoomCollaborationUseCase(repo, dispatcher)
-        val updatePlan = UpdateRoomPlanUseCase(repo, dispatcher)
-        val updateAttendance = UpdateAttendanceUseCase(repo, dispatcher)
-        val updateMeetup = UpdateMeetupPointUseCase(repo, dispatcher)
-        val updatePrefs = UpdatePreferencesUseCase(repo, dispatcher)
-        val updateRide = UpdateRideUseCase(repo, dispatcher)
+        val getCollab = GetRoomCollaborationUseCase(repo)
+        val updatePlan = UpdateRoomPlanUseCase(repo)
+        val updateAttendance = UpdateAttendanceUseCase(repo)
+        val updateMeetup = UpdateMeetupPointUseCase(repo)
+        val updatePrefs = UpdatePreferencesUseCase(repo)
+        val updateRide = UpdateRideUseCase(repo)
 
         assertIs<Result.Success<RoomOutput>>(createProposal("room-1", "Coffee", latitude = 10.7, longitude = 106.6))
         assertIs<Result.Success<RoomOutput>>(updateProposal(UpdateProposalInput("room-1", "p-1", "Coffee 2")))

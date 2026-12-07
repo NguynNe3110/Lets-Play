@@ -2,19 +2,14 @@ package com.uzuu.letplay.domain.usecase.room
 
 import com.uzuu.letplay.domain.repository.RoomAvailabilityRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
 import com.uzuu.letplay.domain.usecase.base.requireCondition
 import com.uzuu.letplay.domain.usecase.base.requireMaxLength
 import com.uzuu.letplay.domain.usecase.base.requireNonBlank
 import com.uzuu.letplay.domain.usecase.base.requireOptionalTrimmedMax
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 private const val MAX_AVAILABILITY_SLOTS = 30
 private const val MAX_AVAILABILITY_TITLE_LENGTH = 100
@@ -38,99 +33,76 @@ private fun normalizeStartsAt(startsAt: List<String>): List<String> {
     return clean
 }
 
-class UpdateAvailabilityOptionsUseCase(
-    private val repository: RoomAvailabilityRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateAvailabilityOptionsInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class UpdateAvailabilityOptionsUseCase @Inject constructor(private val repository: RoomAvailabilityRepository) {
 
-    override suspend fun execute(params: UpdateAvailabilityOptionsInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val startsAt = normalizeStartsAt(params.startsAt)
-        val title = requireOptionalTrimmedMax(params.title, max = MAX_AVAILABILITY_TITLE_LENGTH, field = "title")
-        return RoomOutput(repository.updateAvailabilityOptions(roomId = roomId, startsAt = startsAt, title = title).getOrThrow())
+    suspend operator fun invoke(params: UpdateAvailabilityOptionsInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, startsAt = params.startsAt, title = params.title)
+
+    suspend operator fun invoke(roomId: String, startsAt: List<String>, title: String? = null): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanStartsAt = normalizeStartsAt(startsAt)
+        val cleanTitle = requireOptionalTrimmedMax(title, max = MAX_AVAILABILITY_TITLE_LENGTH, field = "title")
+        RoomOutput(repository.updateAvailabilityOptions(roomId = cleanRoomId, startsAt = cleanStartsAt, title = cleanTitle).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, startsAt: List<String>, title: String? = null): Result<RoomOutput> =
-        invoke(UpdateAvailabilityOptionsInput(roomId = roomId, startsAt = startsAt, title = title))
 }
 
-class AddAvailabilitySlotsUseCase(
-    private val repository: RoomAvailabilityRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AddAvailabilitySlotsInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class AddAvailabilitySlotsUseCase @Inject constructor(private val repository: RoomAvailabilityRepository) {
 
-    override suspend fun execute(params: AddAvailabilitySlotsInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val startsAt = normalizeStartsAt(params.startsAt)
-        return RoomOutput(repository.addAvailabilitySlots(roomId = roomId, startsAt = startsAt).getOrThrow())
+    suspend operator fun invoke(params: AddAvailabilitySlotsInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, startsAt = params.startsAt)
+
+    suspend operator fun invoke(roomId: String, startsAt: List<String>): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanStartsAt = normalizeStartsAt(startsAt)
+        RoomOutput(repository.addAvailabilitySlots(roomId = cleanRoomId, startsAt = cleanStartsAt).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, startsAt: List<String>): Result<RoomOutput> =
-        invoke(AddAvailabilitySlotsInput(roomId = roomId, startsAt = startsAt))
 }
 
-class UpdateMyAvailabilityUseCase(
-    private val repository: RoomAvailabilityRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateMyAvailabilityInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class UpdateMyAvailabilityUseCase @Inject constructor(private val repository: RoomAvailabilityRepository) {
 
-    override suspend fun execute(params: UpdateMyAvailabilityInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val cleanIds = params.slotIds.map { it.trim() }.filter { it.isNotEmpty() }
+    suspend operator fun invoke(params: UpdateMyAvailabilityInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, slotIds = params.slotIds)
+
+    suspend operator fun invoke(roomId: String, slotIds: List<String>): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanIds = slotIds.map { it.trim() }.filter { it.isNotEmpty() }
         requireCondition(
             cleanIds.size <= MAX_AVAILABILITY_SLOTS,
             field = "slotIds",
             code = "TOO_MANY_SLOTS",
             message = "slotIds must contain at most $MAX_AVAILABILITY_SLOTS items"
         )
-        return RoomOutput(repository.updateMyAvailability(roomId = roomId, slotIds = cleanIds).getOrThrow())
+        RoomOutput(repository.updateMyAvailability(roomId = cleanRoomId, slotIds = cleanIds).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, slotIds: List<String>): Result<RoomOutput> =
-        invoke(UpdateMyAvailabilityInput(roomId = roomId, slotIds = slotIds))
 }
 
-class AddAvailabilityCommentUseCase(
-    private val repository: RoomAvailabilityRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AddAvailabilityCommentInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class AddAvailabilityCommentUseCase @Inject constructor(private val repository: RoomAvailabilityRepository) {
 
-    override suspend fun execute(params: AddAvailabilityCommentInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val slotId = requireNonBlank(params.slotId, field = "slotId")
-        val content = requireMaxLength(
-            requireNonBlank(params.content, field = "content"),
+    suspend operator fun invoke(params: AddAvailabilityCommentInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, slotId = params.slotId, content = params.content)
+
+    suspend operator fun invoke(roomId: String, slotId: String, content: String): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanSlotId = requireNonBlank(slotId, field = "slotId")
+        val cleanContent = requireMaxLength(
+            requireNonBlank(content, field = "content"),
             max = MAX_SLOT_COMMENT_LENGTH,
             field = "content"
         )
-        return RoomOutput(repository.addAvailabilityComment(roomId = roomId, slotId = slotId, content = content).getOrThrow())
+        RoomOutput(
+            repository.addAvailabilityComment(roomId = cleanRoomId, slotId = cleanSlotId, content = cleanContent).getOrThrow()
+        )
     }
-
-    suspend operator fun invoke(roomId: String, slotId: String, content: String): Result<RoomOutput> =
-        invoke(AddAvailabilityCommentInput(roomId = roomId, slotId = slotId, content = content))
 }
 
-class SelectAvailabilitySlotUseCase(
-    private val repository: RoomAvailabilityRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<SelectAvailabilitySlotInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class SelectAvailabilitySlotUseCase @Inject constructor(private val repository: RoomAvailabilityRepository) {
 
-    override suspend fun execute(params: SelectAvailabilitySlotInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val slotId = requireNonBlank(params.slotId, field = "slotId")
-        return RoomOutput(repository.selectAvailabilitySlot(roomId = roomId, slotId = slotId).getOrThrow())
+    suspend operator fun invoke(params: SelectAvailabilitySlotInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, slotId = params.slotId)
+
+    suspend operator fun invoke(roomId: String, slotId: String): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanSlotId = requireNonBlank(slotId, field = "slotId")
+        RoomOutput(repository.selectAvailabilitySlot(roomId = cleanRoomId, slotId = cleanSlotId).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, slotId: String): Result<RoomOutput> =
-        invoke(SelectAvailabilitySlotInput(roomId = roomId, slotId = slotId))
 }

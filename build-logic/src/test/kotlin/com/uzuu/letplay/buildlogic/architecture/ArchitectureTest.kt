@@ -50,9 +50,15 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `domain shared and data remain independent of Android and DI frameworks`() {
+    fun `domain shared and data remain independent of Android and Dagger`() {
         production.filter { it.moduleName in setOf("domain", "shared", "data") }
-            .assertNoImports("android", "androidx", "dagger", "javax.inject")
+            .assertNoImports("android", "androidx", "dagger")
+    }
+
+    @Test
+    fun `shared and data do not import javax inject`() {
+        production.filter { it.moduleName in setOf("shared", "data") }
+            .assertNoImports("javax.inject")
     }
 
     @Test

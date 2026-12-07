@@ -17,6 +17,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 dependencies {
     api(project(":shared")) //
     api(libs.kotlinx.coroutines.core)
+    implementation(libs.javax.inject)
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -16,7 +16,6 @@ import com.uzuu.letplay.domain.usecase.ObserveTodosUseCase
 import com.uzuu.letplay.domain.usecase.ToggleTodoUseCase
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.logging.NoOpLogger
 import com.uzuu.letplay.shared.result.Result
 import com.uzuu.letplay.testing.retainForCleanup
 import com.uzuu.letplay.ui.base.UiEffect
@@ -62,9 +61,9 @@ class TodoViewModelTest {
     }
 
     private fun model(handle: SavedStateHandle = SavedStateHandle()): TodoViewModel = TodoViewModel(
-        ObserveTodosUseCase(repository, dispatcher, NoOpLogger, DefaultErrorMapper),
-        AddTodoUseCase(repository, dispatcher),
-        ToggleTodoUseCase(repository, dispatcher),
+        ObserveTodosUseCase(repository),
+        AddTodoUseCase(repository),
+        ToggleTodoUseCase(repository),
         handle,
         DefaultErrorMapper
     ).also { models.retainForCleanup("todo", it) }

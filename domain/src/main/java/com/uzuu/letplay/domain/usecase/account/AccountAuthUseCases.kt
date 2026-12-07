@@ -6,22 +6,17 @@ import com.uzuu.letplay.domain.model.PublicConfig
 import com.uzuu.letplay.domain.model.SystemHealth
 import com.uzuu.letplay.domain.repository.AccountAuthRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
-import com.uzuu.letplay.domain.usecase.base.BaseNoInputUseCase
 import com.uzuu.letplay.domain.usecase.base.BaseOutput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
 import com.uzuu.letplay.domain.usecase.base.NoOutput
 import com.uzuu.letplay.domain.usecase.base.requireEmail
 import com.uzuu.letplay.domain.usecase.base.requireLengthRange
 import com.uzuu.letplay.domain.usecase.base.requireMaxLength
 import com.uzuu.letplay.domain.usecase.base.requireNonBlank
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.map
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 private const val MAX_PASSWORD_LENGTH = 72
 private const val MIN_PASSWORD_LENGTH = 8
@@ -44,134 +39,93 @@ data class GetMyAccountOutput(val account: Account?) : BaseOutput
 data class GetPublicConfigOutput(val config: PublicConfig) : BaseOutput
 data class GetSystemHealthOutput(val health: SystemHealth) : BaseOutput
 
-class AccountLoginUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AccountLoginInput, AccountSessionOutput>(dispatcher, logger, errorMapper) {
+class AccountLoginUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: AccountLoginInput): AccountSessionOutput {
-        val email = requireEmail(params.email)
+    suspend operator fun invoke(params: AccountLoginInput): Result<AccountSessionOutput> =
+        invoke(email = params.email, password = params.password)
+
+    suspend operator fun invoke(email: String, password: String): Result<AccountSessionOutput> = runCatchingApp {
+        val cleanEmail = requireEmail(email)
         requireNonBlank(
-            params.password,
+            password,
             field = "password",
             code = "INVALID_PASSWORD",
             message = "Password cannot be blank"
         )
         requireMaxLength(
-            params.password,
+            password,
             max = MAX_PASSWORD_LENGTH,
             field = "password",
             code = "INVALID_PASSWORD",
             message = "Password must be at most $MAX_PASSWORD_LENGTH characters"
         )
-        return AccountSessionOutput(repository.login(email, params.password).getOrThrow())
+        AccountSessionOutput(repository.login(cleanEmail, password).getOrThrow())
     }
-
-    suspend operator fun invoke(email: String, password: String): Result<AccountSessionOutput> =
-        invoke(AccountLoginInput(email = email, password = password))
 }
 
-class AccountRegisterUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AccountRegisterInput, AccountSessionOutput>(dispatcher, logger, errorMapper) {
+class AccountRegisterUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: AccountRegisterInput): AccountSessionOutput {
-        val displayName = requireNonBlank(
-            params.displayName,
+    suspend operator fun invoke(params: AccountRegisterInput): Result<AccountSessionOutput> =
+        invoke(displayName = params.displayName, email = params.email, password = params.password)
+
+    suspend operator fun invoke(displayName: String, email: String, password: String): Result<AccountSessionOutput> = runCatchingApp {
+        val cleanDisplayName = requireNonBlank(
+            displayName,
             field = "displayName",
             code = "INVALID_DISPLAY_NAME",
             message = "Display name cannot be blank"
         )
         requireMaxLength(
-            displayName,
+            cleanDisplayName,
             max = MAX_DISPLAY_NAME_LENGTH,
             field = "displayName",
             code = "INVALID_DISPLAY_NAME",
             message = "Display name must be at most $MAX_DISPLAY_NAME_LENGTH characters"
         )
-        val email = requireEmail(params.email)
+        val cleanEmail = requireEmail(email)
         requireLengthRange(
-            params.password,
+            password,
             min = MIN_PASSWORD_LENGTH,
             max = MAX_PASSWORD_LENGTH,
             field = "password",
             code = "INVALID_PASSWORD",
             message = "Password must be between $MIN_PASSWORD_LENGTH and $MAX_PASSWORD_LENGTH characters"
         )
-        return AccountSessionOutput(repository.register(displayName, email, params.password).getOrThrow())
+        AccountSessionOutput(repository.register(cleanDisplayName, cleanEmail, password).getOrThrow())
     }
-
-    suspend operator fun invoke(displayName: String, email: String, password: String): Result<AccountSessionOutput> =
-        invoke(AccountRegisterInput(displayName = displayName, email = email, password = password))
 }
 
-class GoogleLoginUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<GoogleLoginInput, AccountSessionOutput>(dispatcher, logger, errorMapper) {
+class GoogleLoginUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: GoogleLoginInput): AccountSessionOutput {
-        val credential = requireNonBlank(
-            params.credential,
+    suspend operator fun invoke(params: GoogleLoginInput): Result<AccountSessionOutput> = invoke(params.credential)
+
+    suspend operator fun invoke(credential: String): Result<AccountSessionOutput> = runCatchingApp {
+        val cleanCredential = requireNonBlank(
+            credential,
             field = "credential",
             code = "INVALID_CREDENTIAL",
             message = "Google credential cannot be blank"
         )
-        return AccountSessionOutput(repository.loginWithGoogle(credential).getOrThrow())
-    }
-
-    suspend operator fun invoke(credential: String): Result<AccountSessionOutput> = invoke(GoogleLoginInput(credential))
-}
-
-class AccountLogoutUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<NoOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: com.uzuu.letplay.domain.usecase.base.NoInput): NoOutput {
-        repository.logout().getOrThrow()
-        return NoOutput
+        AccountSessionOutput(repository.loginWithGoogle(cleanCredential).getOrThrow())
     }
 }
 
-class GetMyAccountUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<GetMyAccountOutput>(dispatcher, logger, errorMapper) {
+class AccountLogoutUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: com.uzuu.letplay.domain.usecase.base.NoInput): GetMyAccountOutput =
-        GetMyAccountOutput(repository.getCurrentAccount().getOrThrow())
+    suspend operator fun invoke(): Result<NoOutput> = repository.logout().map { NoOutput }
 }
 
-class GetPublicConfigUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<GetPublicConfigOutput>(dispatcher, logger, errorMapper) {
+class GetMyAccountUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: com.uzuu.letplay.domain.usecase.base.NoInput): GetPublicConfigOutput =
-        GetPublicConfigOutput(repository.getPublicConfig().getOrThrow())
+    suspend operator fun invoke(): Result<GetMyAccountOutput> = repository.getCurrentAccount().map(::GetMyAccountOutput)
 }
 
-class GetSystemHealthUseCase(
-    private val repository: AccountAuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<GetSystemHealthOutput>(dispatcher, logger, errorMapper) {
+class GetPublicConfigUseCase @Inject constructor(private val repository: AccountAuthRepository) {
 
-    override suspend fun execute(params: com.uzuu.letplay.domain.usecase.base.NoInput): GetSystemHealthOutput =
-        GetSystemHealthOutput(repository.getSystemHealth().getOrThrow())
+    suspend operator fun invoke(): Result<GetPublicConfigOutput> = repository.getPublicConfig().map(::GetPublicConfigOutput)
+}
+
+class GetSystemHealthUseCase @Inject constructor(private val repository: AccountAuthRepository) {
+
+    suspend operator fun invoke(): Result<GetSystemHealthOutput> = repository.getSystemHealth().map(::GetSystemHealthOutput)
 }

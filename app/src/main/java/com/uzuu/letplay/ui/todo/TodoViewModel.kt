@@ -7,7 +7,6 @@ import com.uzuu.letplay.domain.usecase.AddTodoUseCase
 import com.uzuu.letplay.domain.usecase.ObserveTodosUseCase
 import com.uzuu.letplay.domain.usecase.ToggleTodoInput
 import com.uzuu.letplay.domain.usecase.ToggleTodoUseCase
-import com.uzuu.letplay.domain.usecase.base.NoInput
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.result.Result
 import com.uzuu.letplay.ui.base.BaseViewModel
@@ -45,7 +44,7 @@ class TodoViewModel @Inject constructor(
         observeJob?.cancel()
         _uiState.value = TodoUiState.Loading
         observeJob = viewModelScope.launch {
-            observeTodosUseCase(NoInput).collect { result ->
+            observeTodosUseCase().collect { result ->
                 _uiState.value = when (result) {
                     is Result.Success -> TodoUiState.Success(result.data)
                     is Result.Failure -> TodoUiState.Error(result.exception)

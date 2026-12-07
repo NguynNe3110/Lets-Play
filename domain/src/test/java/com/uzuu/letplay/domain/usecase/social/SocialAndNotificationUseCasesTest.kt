@@ -33,7 +33,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class SocialAndNotificationUseCasesTest {
@@ -209,28 +208,27 @@ class SocialAndNotificationUseCasesTest {
 
     @Test
     fun friendChatAndNotificationUseCasesExecuteAndValidate() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val socialRepo = FakeSocialRepo()
         val roomRepo = FakeNotificationRoomsRepo()
 
-        val getOverview = GetFriendsOverviewUseCase(socialRepo, dispatcher)
-        val getMyCode = GetMyFriendCodeUseCase(socialRepo, dispatcher)
-        val lookupByCode = LookupUserByCodeUseCase(socialRepo, dispatcher)
-        val sendRequest = SendFriendRequestUseCase(socialRepo, dispatcher)
-        val cancelRequest = CancelFriendRequestUseCase(socialRepo, dispatcher)
-        val respondRequest = RespondFriendRequestUseCase(socialRepo, dispatcher)
-        val updateBlock = UpdateBlockStatusUseCase(socialRepo, dispatcher)
+        val getOverview = GetFriendsOverviewUseCase(socialRepo)
+        val getMyCode = GetMyFriendCodeUseCase(socialRepo)
+        val lookupByCode = LookupUserByCodeUseCase(socialRepo)
+        val sendRequest = SendFriendRequestUseCase(socialRepo)
+        val cancelRequest = CancelFriendRequestUseCase(socialRepo)
+        val respondRequest = RespondFriendRequestUseCase(socialRepo)
+        val updateBlock = UpdateBlockStatusUseCase(socialRepo)
 
-        val getConversations = GetConversationsUseCase(socialRepo, dispatcher)
-        val openDirect = OpenDirectConversationUseCase(socialRepo, dispatcher)
-        val getMessages = GetConversationMessagesUseCase(socialRepo, dispatcher)
-        val sendMessage = SendChatMessageUseCase(socialRepo, dispatcher)
-        val markRead = MarkConversationReadUseCase(socialRepo, dispatcher)
-        val recallMessage = RecallChatMessageUseCase(socialRepo, dispatcher)
-        val getUnread = GetUnreadSummaryUseCase(socialRepo, dispatcher)
+        val getConversations = GetConversationsUseCase(socialRepo)
+        val openDirect = OpenDirectConversationUseCase(socialRepo)
+        val getMessages = GetConversationMessagesUseCase(socialRepo)
+        val sendMessage = SendChatMessageUseCase(socialRepo)
+        val markRead = MarkConversationReadUseCase(socialRepo)
+        val recallMessage = RecallChatMessageUseCase(socialRepo)
+        val getUnread = GetUnreadSummaryUseCase(socialRepo)
 
-        val getNotifications = GetAggregatedNotificationsUseCase(roomRepo, roomRepo, dispatcher)
-        val markRoomRead = MarkRoomNotificationsReadUseCase(roomRepo, dispatcher)
+        val getNotifications = GetAggregatedNotificationsUseCase(roomRepo, roomRepo)
+        val markRoomRead = MarkRoomNotificationsReadUseCase(roomRepo)
 
         val overview = assertIs<Result.Success<FriendsOverviewOutput>>(getOverview()).data
         assertEquals("123456", overview.myFriendCode?.userCode)

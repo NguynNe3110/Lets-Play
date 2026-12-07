@@ -10,8 +10,6 @@ import com.uzuu.letplay.domain.usecase.auth.LoginUseCase
 import com.uzuu.letplay.domain.usecase.auth.LogoutUseCase
 import com.uzuu.letplay.domain.usecase.auth.RegisterUseCase
 import com.uzuu.letplay.shared.error.AppException
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.logging.NoOpLogger
 import com.uzuu.letplay.shared.result.Result
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -122,36 +120,11 @@ class AuthViewModelTest {
         Dispatchers.setMain(testDispatcher)
 
         fakeRepository = FakeAuthRepository()
-        loginUseCase = LoginUseCase(
-            repository = fakeRepository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
-        registerUseCase = RegisterUseCase(
-            repository = fakeRepository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
-        getMeUseCase = GetMeUseCase(
-            repository = fakeRepository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
-        logoutUseCase = LogoutUseCase(
-            repository = fakeRepository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
-        changePasswordUseCase = ChangePasswordUseCase(
-            repository = fakeRepository,
-            dispatcher = testDispatcher,
-            logger = NoOpLogger,
-            errorMapper = DefaultErrorMapper
-        )
+        loginUseCase = LoginUseCase(repository = fakeRepository)
+        registerUseCase = RegisterUseCase(repository = fakeRepository)
+        getMeUseCase = GetMeUseCase(repository = fakeRepository)
+        logoutUseCase = LogoutUseCase(repository = fakeRepository)
+        changePasswordUseCase = ChangePasswordUseCase(repository = fakeRepository)
 
         viewModel = AuthViewModel(
             authRepository = fakeRepository,

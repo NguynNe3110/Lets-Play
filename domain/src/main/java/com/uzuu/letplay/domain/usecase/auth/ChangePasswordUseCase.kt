@@ -3,47 +3,35 @@ package com.uzuu.letplay.domain.usecase.auth
 import com.uzuu.letplay.domain.repository.AuthRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
 import com.uzuu.letplay.domain.usecase.base.BaseOutput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
-import com.uzuu.letplay.shared.error.AppException
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
+import com.uzuu.letplay.domain.usecase.base.requireCondition
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 data class ChangePasswordInput(val currentPassword: String, val newPassword: String) : BaseInput
 
 data class ChangePasswordOutput(val success: Boolean = true) : BaseOutput
 
-class ChangePasswordUseCase(
-    private val repository: AuthRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<ChangePasswordInput, ChangePasswordOutput>(dispatcher, logger, errorMapper) {
+class ChangePasswordUseCase @Inject constructor(private val repository: AuthRepository) {
 
-    override suspend fun execute(params: ChangePasswordInput): ChangePasswordOutput {
-        if (params.currentPassword.isBlank()) {
-            throw AppException.ValidationError(
-                field = "currentPassword",
-                message = "Current password cannot be blank",
-                code = "INVALID_PASSWORD"
-            )
-        }
-        if (params.newPassword.isBlank()) {
-            throw AppException.ValidationError(
-                field = "newPassword",
-                message = "New password cannot be blank",
-                code = "INVALID_PASSWORD"
-            )
-        }
-        repository.changePassword(params.currentPassword, params.newPassword).getOrThrow()
-        return ChangePasswordOutput(success = true)
+    suspend operator fun invoke(params: ChangePasswordInput): Result<ChangePasswordOutput> =
+        invoke(params.currentPassword, params.newPassword)
+
+    suspend operator fun invoke(currentPassword: String, newPassword: String): Result<ChangePasswordOutput> = runCatchingApp {
+        requireCondition(
+            currentPassword.isNotBlank(),
+            field = "currentPassword",
+            code = "INVALID_PASSWORD",
+            message = "Current password cannot be blank"
+        )
+        requireCondition(
+            newPassword.isNotBlank(),
+            field = "newPassword",
+            code = "INVALID_PASSWORD",
+            message = "New password cannot be blank"
+        )
+        repository.changePassword(currentPassword, newPassword).getOrThrow()
+        ChangePasswordOutput(success = true)
     }
-
-    suspend operator fun invoke(currentPassword: String, newPassword: String): Result<ChangePasswordOutput> =
-        invoke(ChangePasswordInput(currentPassword, newPassword))
 }

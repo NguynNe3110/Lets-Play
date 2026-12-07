@@ -7,24 +7,16 @@ import com.uzuu.letplay.composition.auth.ProtectedHttpClient
 import com.uzuu.letplay.composition.auth.ProtectedRetrofit
 import com.uzuu.letplay.composition.auth.PublicAuthApi
 import com.uzuu.letplay.composition.repository.AuthRepositoryModule
-import com.uzuu.letplay.composition.usecase.AuthUseCaseModule
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
-import com.uzuu.letplay.data.api.practice.auth.AuthInterceptor
-import com.uzuu.letplay.data.api.practice.auth.ChangePasswordRequestDto
-import com.uzuu.letplay.data.api.practice.auth.LoginRequestDto
-import com.uzuu.letplay.data.api.practice.auth.PracticeAuthApi
-import com.uzuu.letplay.data.api.practice.auth.RefreshRequestDto
-import com.uzuu.letplay.data.api.practice.auth.RegisterRequestDto
-import com.uzuu.letplay.data.api.practice.auth.TokenStorage
-import com.uzuu.letplay.data.repository.AuthRepositoryImpl
-import com.uzuu.letplay.domain.model.AuthUser
-import com.uzuu.letplay.domain.model.SessionInfo
-import com.uzuu.letplay.domain.model.TokenPair
 import com.uzuu.letplay.domain.repository.AuthRepository
-import com.uzuu.letplay.shared.dispatcher.DefaultDispatcherProvider
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
+import com.uzuu.letplay.domain.usecase.auth.ChangePasswordUseCase
+import com.uzuu.letplay.domain.usecase.auth.GetMeUseCase
+import com.uzuu.letplay.domain.usecase.auth.LoginUseCase
+import com.uzuu.letplay.domain.usecase.auth.LogoutUseCase
+import com.uzuu.letplay.domain.usecase.auth.RegisterUseCase
 import com.uzuu.letplay.shared.logging.NoOpLogger
 import dagger.Module
+import javax.inject.Inject
 import javax.inject.Qualifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,15 +24,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import okhttp3.OkHttpClient
-import retrofit2.converter.gson.GsonConverterFactory
 
 class AuthCompositionTest {
 
     private val gson = Gson()
     private val httpClient = OkHttpClient()
-    private val dispatchers = DefaultDispatcherProvider()
     private val logger = NoOpLogger
-    private val errorMapper = DefaultErrorMapper
 
     @Test
     fun testModuleAndQualifierAnnotations() {
@@ -145,7 +134,7 @@ class AuthCompositionTest {
     }
 
     @Test
-    fun testProvideAuthUseCases() {
+    fun testAuthUseCasesSupportConstructorInjection() {
         val storage = AuthNetworkModule.provideTokenStorage()
         val publicApi = AuthNetworkModule.providePublicPracticeAuthApi(httpClient, gson)
         val interceptor = AuthNetworkModule.provideAuthInterceptor(storage, publicApi)
@@ -158,19 +147,23 @@ class AuthCompositionTest {
             AuthRepositoryModule.provideAuthRepositoryImpl(practiceAuthApi, storage, practiceDataErrorMapper, logger)
         )
 
-        val loginUseCase = AuthUseCaseModule.provideLoginUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(loginUseCase)
+        listOf(
+            LoginUseCase::class.java,
+            RegisterUseCase::class.java,
+            GetMeUseCase::class.java,
+            LogoutUseCase::class.java,
+            ChangePasswordUseCase::class.java
+        ).forEach { useCaseClass ->
+            assertTrue(
+                useCaseClass.constructors.any { it.isAnnotationPresent(Inject::class.java) },
+                "${useCaseClass.simpleName} must have an @Inject constructor"
+            )
+        }
 
-        val registerUseCase = AuthUseCaseModule.provideRegisterUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(registerUseCase)
-
-        val getMeUseCase = AuthUseCaseModule.provideGetMeUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(getMeUseCase)
-
-        val logoutUseCase = AuthUseCaseModule.provideLogoutUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(logoutUseCase)
-
-        val changePasswordUseCase = AuthUseCaseModule.provideChangePasswordUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(changePasswordUseCase)
+        assertNotNull(LoginUseCase(repo))
+        assertNotNull(RegisterUseCase(repo))
+        assertNotNull(GetMeUseCase(repo))
+        assertNotNull(LogoutUseCase(repo))
+        assertNotNull(ChangePasswordUseCase(repo))
     }
 }
