@@ -2,6 +2,7 @@ package com.uzuu.letplay.config
 
 import com.uzuu.letplay.BuildConfig
 import java.net.URI
+import java.net.URISyntaxException
 
 enum class AppEnvironment(val id: String) {
     DEV("dev"),
@@ -11,19 +12,14 @@ enum class AppEnvironment(val id: String) {
     val isProd: Boolean get() = this == PROD
 
     companion object {
-        fun from(value: String): AppEnvironment =
-            entries.firstOrNull { it.id.equals(value.trim(), ignoreCase = true) }
-                ?: throw IllegalArgumentException(
-                    "Unknown environment: '$value'. Expected one of: ${entries.joinToString { it.id }}"
-                )
+        fun from(value: String): AppEnvironment = entries.firstOrNull { it.id.equals(value.trim(), ignoreCase = true) }
+            ?: throw IllegalArgumentException(
+                "Unknown environment: '$value'. Expected one of: ${entries.joinToString { it.id }}"
+            )
     }
 }
 
-data class AppConfig(
-    val environment: AppEnvironment,
-    val apiBaseUrl: String,
-    val isDebug: Boolean = false,
-) {
+data class AppConfig(val environment: AppEnvironment, val apiBaseUrl: String, val isDebug: Boolean = false) {
     init {
         require(apiBaseUrl.isNotBlank()) { "API base URL must not be blank" }
         require(apiBaseUrl.endsWith("/")) {
@@ -31,14 +27,11 @@ data class AppConfig(
         }
 
         val uri = try {
-            val parsed = URI(apiBaseUrl)
-            require(parsed.isAbsolute) { "API base URL must be absolute: $apiBaseUrl" }
-            parsed
-        } catch (e: IllegalArgumentException) {
-            throw e
-        } catch (e: Exception) {
+            URI(apiBaseUrl)
+        } catch (e: URISyntaxException) {
             throw IllegalArgumentException("API base URL is not a valid URI: $apiBaseUrl", e)
         }
+        require(uri.isAbsolute) { "API base URL must be absolute: $apiBaseUrl" }
 
         val scheme = uri.scheme?.lowercase()
         require(scheme == "http" || scheme == "https") {
@@ -85,7 +78,7 @@ data class AppConfig(
             return AppConfig(
                 environment = AppEnvironment.from(BuildConfig.ENVIRONMENT),
                 apiBaseUrl = normalizedUrl,
-                isDebug = BuildConfig.DEBUG,
+                isDebug = BuildConfig.DEBUG
             )
         }
     }

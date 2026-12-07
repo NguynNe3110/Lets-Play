@@ -6,10 +6,7 @@ import com.uzuu.letplay.shared.logging.AppLogger
 import com.uzuu.letplay.shared.logging.NoOpLogger
 import java.io.Closeable
 
-class AppNavigatorImpl(
-    private val controller: NavHostController,
-    private val logger: AppLogger = NoOpLogger
-) : AppNavigator {
+class AppNavigatorImpl(private val controller: NavHostController, private val logger: AppLogger = NoOpLogger) : AppNavigator {
     override fun navigate(route: AppRoute) {
         val destination = route.toDestination()
         logger.debug("Navigate", mapOf("route" to destination))

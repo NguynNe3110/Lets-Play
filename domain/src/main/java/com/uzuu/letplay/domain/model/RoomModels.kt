@@ -15,12 +15,7 @@ enum class MemberRole {
     MEMBER
 }
 
-data class Member(
-    val id: String,
-    val name: String,
-    val isHost: Boolean = false,
-    val legacyIndex: Int? = null
-)
+data class Member(val id: String, val name: String, val isHost: Boolean = false, val legacyIndex: Int? = null)
 
 data class OnlineMember(
     val id: MembershipId,

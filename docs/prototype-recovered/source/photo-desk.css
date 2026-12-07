@@ -1,0 +1,32 @@
+/* A fixed viewing surface. Scrolling the filmstrip never selects a photo. */
+.page-feed main:has(.photo-desk) { overflow: hidden; padding: 0 18px calc(16px + env(safe-area-inset-bottom)); display: flex; }
+.page-feed:has(.photo-desk) .mobile-nav { display: none; }
+.photo-desk { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.desk-heading { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.desk-heading h2 { margin: 0; font-size: 23px; letter-spacing: -.5px; }
+.desk-heading p { margin: 3px 0 0; color: var(--muted); }
+.desk-selected { container-type: size; min-height: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.desk-photo { display: block; padding: 0; width: min(100%, max(72px, calc(100cqh - 90px))); aspect-ratio: 1; overflow: hidden; border-radius: 20px; flex-shrink: 0; background: var(--pale); }
+.desk-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.desk-photo-meta { display: flex; gap: 7px; align-items: center; margin-top: 12px; font-size: 13px; }
+.desk-photo-meta > span:last-child { color: var(--muted); font-size: 12px; }
+.desk-caption { flex-shrink: 0; margin: 7px 0 0; text-align: center; font-size: 14px; line-height: 1.4; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desk-selection-label { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; flex-shrink: 0; }
+.desk-filmstrip { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; padding: 4px 3px 8px; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #9daf9d transparent; touch-action: pan-x; }
+.desk-thumb { flex: 0 0 60px; width: 60px; height: 64px; padding: 3px; border-radius: 12px; background: transparent; border: 2px solid transparent; }
+.desk-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; pointer-events: none; }
+.desk-thumb.selected { border-color: var(--green); background: var(--paper); }
+.desk-thumb:hover { background: var(--pale); }
+.desk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; padding-bottom: 4px; }
+.desk-actions .btn { min-height: 48px; justify-content: center; font-size: 13px; }
+@media (max-height: 700px) {
+ .photo-desk { gap: 6px; }
+ .desk-heading h2 { font-size: 18px; }
+ .desk-heading p { display: none; }
+ .desk-photo { width: min(100%, max(72px, calc(100cqh - 60px))); border-radius: 16px; }
+ .desk-caption { font-size: 12px; -webkit-line-clamp: 1; margin-top: 3px; }
+ .desk-photo-meta { margin-top: 5px; }
+ .desk-thumb { flex-basis: 50px; width: 50px; height: 52px; }
+ .desk-selection-label { font-size: 11px; }
+ .desk-selection-label > span:last-child { display: none; }
+}

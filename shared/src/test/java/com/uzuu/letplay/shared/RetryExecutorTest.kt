@@ -1,17 +1,17 @@
 package com.uzuu.letplay.shared
 
 import com.uzuu.letplay.shared.error.AppException
+import com.uzuu.letplay.shared.result.Result
 import com.uzuu.letplay.shared.retry.RetryConfig
 import com.uzuu.letplay.shared.retry.RetryExecutor
-import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.currentTime
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RetryExecutorTest {
@@ -22,8 +22,11 @@ class RetryExecutorTest {
             RetryConfig(maxAttempts = 3, initialDelay = kotlin.time.Duration.ZERO)
         ) {
             calls++
-            if (calls < 3) Result.Failure(AppException.NetworkError())
-            else Result.Success("ok")
+            if (calls < 3) {
+                Result.Failure(AppException.NetworkError())
+            } else {
+                Result.Success("ok")
+            }
         }
 
         assertEquals(Result.Success("ok"), result)

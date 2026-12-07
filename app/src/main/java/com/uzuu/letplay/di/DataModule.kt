@@ -1,7 +1,7 @@
 package com.uzuu.letplay.di
 
+import com.google.gson.Gson
 import com.uzuu.letplay.config.AppConfig
-
 import com.uzuu.letplay.data.api.ApiErrorParser
 import com.uzuu.letplay.data.api.DataErrorMapper
 import com.uzuu.letplay.data.api.JsonPlaceholderService
@@ -13,7 +13,6 @@ import com.uzuu.letplay.domain.repository.TodoRepository
 import com.uzuu.letplay.domain.repository.UserRepository
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.logging.AppLogger
-import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -57,8 +56,7 @@ object DataModule {
         .build()
 
     @Provides @Singleton
-    fun usersApi(retrofit: Retrofit): JsonPlaceholderService =
-        retrofit.create(JsonPlaceholderService::class.java)
+    fun usersApi(retrofit: Retrofit): JsonPlaceholderService = retrofit.create(JsonPlaceholderService::class.java)
 
     @Provides @Singleton
     fun todoSource(): TodoDataSource = InMemoryTodoDataSource()

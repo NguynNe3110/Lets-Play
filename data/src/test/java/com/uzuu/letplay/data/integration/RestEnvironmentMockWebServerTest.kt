@@ -6,9 +6,6 @@ import com.uzuu.letplay.data.repository.UserRepositoryImpl
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.NetworkErrorKind
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.test.runTest
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -17,6 +14,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 
 class RestEnvironmentMockWebServerTest {
     private lateinit var devServer: MockWebServer

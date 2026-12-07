@@ -3,10 +3,10 @@ package com.uzuu.letplay.data
 import com.uzuu.letplay.data.api.JsonPlaceholderService
 import com.uzuu.letplay.data.repository.UserRepositoryImpl
 import com.uzuu.letplay.shared.logging.NoOpLogger
-import kotlinx.coroutines.test.runTest
-import retrofit2.Response
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import retrofit2.Response
 
 class UserRepositoryRetrofitTest {
     @Test

@@ -17,11 +17,7 @@ object BalanceCalculator {
      * Sum of all balances across all members is guaranteed to be 0.
      * Pending or rejected transfers do NOT affect balances.
      */
-    fun calculateLocal(
-        expenses: List<LocalExpense>,
-        transfers: List<LocalTransfer>,
-        totalMembers: Int
-    ): List<Long> {
+    fun calculateLocal(expenses: List<LocalExpense>, transfers: List<LocalTransfer>, totalMembers: Int): List<Long> {
         require(totalMembers >= 0) { "totalMembers must be non-negative: $totalMembers" }
         if (totalMembers == 0) return emptyList()
 
@@ -75,11 +71,7 @@ object BalanceCalculator {
     /**
      * Calculates net balances as domain [Balance] objects for local rooms.
      */
-    fun calculateLocalBalances(
-        expenses: List<LocalExpense>,
-        transfers: List<LocalTransfer>,
-        memberNames: List<String>
-    ): List<Balance> {
+    fun calculateLocalBalances(expenses: List<LocalExpense>, transfers: List<LocalTransfer>, memberNames: List<String>): List<Balance> {
         val raw = calculateLocal(expenses, transfers, memberNames.size)
         return raw.mapIndexed { index, netAmount ->
             Balance(

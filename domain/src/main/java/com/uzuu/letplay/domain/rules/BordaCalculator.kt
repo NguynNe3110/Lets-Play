@@ -19,18 +19,15 @@ object BordaCalculator {
      * Proposals are sorted by total score descending.
      * Ties are broken by original position in [selectedProposals] (ascending index).
      */
-    fun <T> calculateBordaOrder(
-        selectedProposals: List<T>,
-        ballots: Collection<List<T>>
-    ): List<T> {
+    fun <T> calculateBordaOrder(selectedProposals: List<T>, ballots: Collection<List<T>>): List<T> {
         if (selectedProposals.isEmpty()) return emptyList()
         val selectedSet = selectedProposals.toSet()
 
         // Filter valid ballots
         val validBallots = ballots.filter { ballot ->
             ballot.size == selectedProposals.size &&
-                    ballot.toSet().size == ballot.size &&
-                    ballot.all { it in selectedSet }
+                ballot.toSet().size == ballot.size &&
+                ballot.all { it in selectedSet }
         }
 
         data class ScoredItem(val item: T, val originalIndex: Int, val score: Long)
@@ -57,10 +54,7 @@ object BordaCalculator {
      *
      * Returns Triple(veryWantCount, canJoinCount, passCount).
      */
-    fun tally(
-        baseVotes: List<Int>,
-        userVotes: Iterable<VoteValue>
-    ): Triple<Int, Int, Int> {
+    fun tally(baseVotes: List<Int>, userVotes: Iterable<VoteValue>): Triple<Int, Int, Int> {
         var veryWant = baseVotes.getOrElse(0) { 0 }
         var canJoin = baseVotes.getOrElse(1) { 0 }
         var pass = baseVotes.getOrElse(2) { 0 }
@@ -80,10 +74,7 @@ object BordaCalculator {
      * Calculates score for a proposal according to BR01:
      * Score = 2 * (Rất muốn) + 1 * (Đi cùng được)
      */
-    fun calculateProposalScore(
-        baseVotes: List<Int>,
-        userVotes: Iterable<VoteValue>
-    ): Int {
+    fun calculateProposalScore(baseVotes: List<Int>, userVotes: Iterable<VoteValue>): Int {
         val (veryWant, canJoin, _) = tally(baseVotes, userVotes)
         return veryWant * 2 + canJoin
     }

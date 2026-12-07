@@ -1,0 +1,55 @@
+/* Photo flow refinements for both spring axes. */
+.camera-home { perspective: 900px; }
+.camera-home .camera-stage { touch-action: pan-y; user-select: none; }
+.home-camera-exit { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; pointer-events: none; backface-visibility: hidden; }
+.home-camera-exit img { display:block; width:100%; height:100%; object-fit:cover; }
+.spring-own-activity { display:flex; flex-shrink:0; align-items:center; gap:6px; width:100%; min-height:56px; }
+.activity-summary { display:flex; flex:1; min-width:0; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:8px 12px; border-radius:30px; color:var(--green); background:var(--pale); font-size:13px; }
+.activity-summary .avatar-stack:empty { display:none; }
+.activity-summary .tiny { white-space:nowrap; font-size:11px; }
+.activity-person { display:flex; align-items:center; gap:12px; padding:13px 0; }
+.activity-person > span:nth-child(2) { flex:1; }
+.activity-person small { display:block; color:var(--muted); margin-top:3px; font-size:12px; }
+.activity-emoji { font-size:28px; }
+dialog.activity-sheet:before { content:''; display:block; width:38px; height:4px; margin:10px auto 0; border-radius:4px; background:#a9b8a2; }
+dialog.friends-menu { inset:var(--friends-top) auto auto var(--friends-left); width:var(--friends-width); max-width:calc(100% - 32px); max-height:55dvh; margin:0; padding:0; border-radius:22px; box-shadow:0 12px 32px #173f3226; }
+dialog.friends-menu::backdrop { background:#24372f33; backdrop-filter:blur(2px); }
+.friends-menu .modal-header { display:none; }
+.friends-menu .modal-body { padding:0; }
+.friend-filter-row { display:flex; align-items:center; gap:12px; padding:14px 16px; width:100%; min-height:72px; text-align:left; border-bottom:1px solid var(--line); background:var(--paper); }
+.friend-filter-row:last-child { border-bottom:0; }
+.friend-filter-row > span:nth-child(2) { flex:1; }
+.friend-filter-row small { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+.friend-filter-row[aria-pressed="true"] { background:var(--pale); color:var(--green); }
+.all-friends-avatar { background:var(--pale); display:grid; place-items:center; }
+.is-capture-preview .mobile-nav { display:none; }
+.is-capture-preview main { overflow-y:auto; display:flex; flex-direction:column; padding:0 18px max(12px,env(safe-area-inset-bottom)); }
+.is-capture-preview .app-header { flex-basis:62px; }
+.quick-composer { flex:1; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.quick-photo-space { container-type:size; flex:1; min-height:130px; display:flex; align-items:center; justify-content:center; }
+.quick-photo { position:relative; width:min(100%,max(120px,100cqh)); aspect-ratio:1; border-radius:28px; overflow:hidden; background:var(--pale); }
+.quick-photo > img { display:block; width:100%; height:100%; object-fit:cover; }
+.quick-caption { position:absolute; bottom:14px; left:16px; right:16px; display:block; }
+.quick-caption textarea { resize:none; width:100%; min-height:42px; max-height:100px; padding:10px 14px; border:0; border-radius:20px; background:#173f32c9; color:#fffefa; font-size:14px; text-align:center; line-height:1.4; }
+.quick-caption textarea::placeholder { color:#fffefa; opacity:1; }
+.quick-status { flex-shrink:0; text-align:center; font-size:12px; color:var(--muted); margin:0; min-height:18px; }
+.quick-send-row { display:grid; grid-template-columns:48px 1fr 48px; gap:12px; align-items:center; flex-shrink:0; }
+.quick-send { justify-self:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:76px; height:76px; background:var(--green); color:#fffefa; border:0; border-radius:50%; font-size:11px; }
+.quick-send:disabled { opacity:.65; cursor:default; }
+.quick-recipients { display:flex; gap:8px; overflow-x:auto; padding:7px 2px; flex-shrink:0; scrollbar-width:thin; scrollbar-color:#9daf9d transparent; }
+.quick-recipients button { flex:0 0 65px; min-height:64px; padding:5px 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:2px solid transparent; border-radius:14px; color:var(--muted); background:transparent; }
+.quick-recipients button span:last-child { font-size:11px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quick-recipients button[aria-pressed="true"] { border-color:var(--green); color:var(--green); background:var(--pale); }
+.quick-save { align-self:center; flex-shrink:0; }
+.quick-composer .form-error { margin:0; font-size:12px; flex-shrink:0; }
+.quick-composer .form-error:empty { display:none; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+@media(max-height:700px) {
+ .quick-composer { gap:5px; }
+ .quick-send { width:62px; height:62px; }
+ .quick-recipients button { min-height:56px; flex-basis:60px; }
+ .quick-save { min-height:34px; }
+ .spring-own-activity { min-height:48px; }
+ .activity-summary { min-height:46px; gap:5px; padding:6px 8px; }
+ .activity-summary .tiny { font-size:11px; }
+}

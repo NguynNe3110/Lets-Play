@@ -290,7 +290,8 @@ fun ProductListScreen(
                     }
 
                     LaunchedEffect(shouldLoadMore) {
-                        if (shouldLoadMore && uiState.hasNextPage && !uiState.isAppending && !uiState.isRefreshing) {
+                        val canAppend = uiState.hasNextPage && !uiState.isAppending && !uiState.isRefreshing
+                        if (shouldLoadMore && canAppend) {
                             viewModel.loadNextPage()
                         }
                     }

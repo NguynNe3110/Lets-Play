@@ -26,7 +26,7 @@ Dùng `devDebug` khi phát triển: ID này tách biệt với ID release/debug 
 
 ## Bắt đầu
 
-Dùng **JDK 21** chạy Gradle; bytecode Java/Kotlin target 17. Cài Android SDK **34**, Build Tools **34.0.0**; thiết bị cần API **24** trở lên. Project dùng Gradle **9.4.1**, AGP **8.3.1**, Kotlin **2.0.21**. Xem [version catalog](gradle/libs.versions.toml).
+Dùng **JDK 21** chạy Gradle; bytecode Java/Kotlin target 17. Cài Android SDK **34**, Build Tools **35.0.0**; thiết bị cần API **24** trở lên. Project dùng Gradle **8.14.3**, AGP **8.8.2**, Kotlin **2.0.21**. Xem [version catalog](gradle/libs.versions.toml).
 
 ```bash
 git clone https://github.com/NguynNe3110/Lets-Play.git
@@ -56,11 +56,10 @@ Kiểm tra prodRelease hiện chặn endpoint demo nếu chưa cho phép rõ rà
 ## Kiểm tra
 
 ```powershell
-.\gradlew.bat verifyModuleBoundaries :domain:test :data:test :shared:test
-.\gradlew.bat :app:testDevDebugUnitTest :app:testProdDebugUnitTest :app:assembleDebug
+.\gradlew.bat qualityCheck
 ```
 
-Xem [testing](docs/testing.md) để biết report và giới hạn kiểm chứng. CI kiểm tra ranh giới module, unit test và cả hai variant debug.
+Xem [testing](docs/testing.md) để biết từng gate, report và giới hạn kiểm chứng. CI chạy bảy job độc lập: format, Detekt, kiến trúc source/ranh giới module, unit test, Android lint, build hai APK debug và kiểm tra convention plugin. Dùng `.\gradlew.bat spotlessApply` để áp format Kotlin/Gradle trước khi kiểm tra.
 
 ## License và nguồn gốc
 

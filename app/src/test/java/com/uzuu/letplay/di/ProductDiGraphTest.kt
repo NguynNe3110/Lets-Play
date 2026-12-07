@@ -4,14 +4,14 @@ import com.uzuu.letplay.MainApplication
 import com.uzuu.letplay.data.repository.ProductRepositoryImpl
 import com.uzuu.letplay.domain.repository.ProductRepository
 import dagger.hilt.android.EntryPointAccessors
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = MainApplication::class)

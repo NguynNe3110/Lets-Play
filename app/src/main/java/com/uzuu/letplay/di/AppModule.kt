@@ -34,16 +34,12 @@ object AppModule {
     fun logger(): AppLogger = ConsoleLogger()
 
     @Provides @Singleton @ApplicationScope
-    fun applicationScope(dispatchers: DispatcherProvider): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatchers.io)
+    fun applicationScope(dispatchers: DispatcherProvider): CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.io)
 
     @Provides @Singleton
-    fun persistentSession(
-        @ApplicationContext context: Context,
-        @ApplicationScope scope: CoroutineScope
-    ): DataStoreSessionManager = DataStoreSessionManager(context.sessionDataStore, scope)
+    fun persistentSession(@ApplicationContext context: Context, @ApplicationScope scope: CoroutineScope): DataStoreSessionManager =
+        DataStoreSessionManager(context.sessionDataStore, scope)
 
     @Provides @Singleton
     fun sessionManager(manager: DataStoreSessionManager): SessionManager = manager
-
 }

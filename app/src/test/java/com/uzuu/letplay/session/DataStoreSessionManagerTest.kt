@@ -3,17 +3,17 @@ package com.uzuu.letplay.session
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.uzuu.letplay.domain.session.AuthSession
 import com.uzuu.letplay.domain.session.SessionState
-import kotlinx.coroutines.flow.first
 import java.io.File
-import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.assertIs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 class DataStoreSessionManagerTest {
     @get:Rule

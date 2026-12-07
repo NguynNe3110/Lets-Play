@@ -1,0 +1,48 @@
+/* Only C/D: A and B retain their original documents and styles. */
+.page-feed main:has(.variant-viewer) { display: flex; overflow: hidden; padding: 0 18px calc(16px + env(safe-area-inset-bottom)); }
+.page-feed:has(.variant-viewer) .mobile-nav { display: none; }
+.variant-viewer { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.variant-heading { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.variant-heading h2 { font-size: 22px; margin: 0; letter-spacing: -.4px; }
+.variant-heading p { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.variant-selected { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.variant-stage { width: min(100%, max(72px, calc(100cqh - 90px))); aspect-ratio: 1; overflow: hidden; border-radius: 20px; flex-shrink: 0; background: var(--pale); }
+.variant-horizontal .variant-stage { touch-action: pan-y; cursor: grab; }
+.variant-horizontal .variant-stage:active { cursor: grabbing; }
+.variant-track { display: flex; width: 100%; height: 100%; }
+.variant-horizontal .variant-track { transform: translateX(-100%); }
+.variant-card { flex: 0 0 100%; min-width: 0; height: 100%; }
+.variant-image-button { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.variant-image-button:active { opacity: 1; }
+.variant-image-button img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
+.variant-meta { display: flex; align-items: center; gap: 7px; margin-top: 12px; flex-shrink: 0; font-size: 13px; }
+.variant-meta > span:last-child { color: var(--muted); font-size: 12px; }
+.variant-caption { margin: 7px 0 0; font-size: 14px; text-align: center; flex-shrink: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.variant-navigation { flex-shrink: 0; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; }
+.variant-navigation > span { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.variant-position { font-size: 13px; font-variant-numeric: tabular-nums; }
+.variant-date { color: var(--muted); font-size: 12px; }
+.variant-navigation button { background: var(--pale); }
+.variant-navigation button:disabled { opacity: .35; cursor: default; }
+.variant-actions { flex-shrink: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.variant-actions .btn { min-height: 48px; font-size: 13px; justify-content: center; }
+.variant-scrubber { position: relative; flex-shrink: 0; }
+.scrub-previews { display: flex; height: 56px; overflow: hidden; border-radius: 10px; margin: 0 7px; background: var(--pale); pointer-events: none; }
+.scrub-previews img { min-width: 0; flex: 1; width: 0; height: 100%; object-fit: cover; opacity: .62; }
+#photoScrubber { position: absolute; top: 0; left: 0; width: 100%; height: 56px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: ew-resize; touch-action: none; accent-color: var(--green); }
+#photoScrubber::-webkit-slider-runnable-track { height: 56px; background: transparent; }
+#photoScrubber::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 20px; height: 56px; border: 3px solid var(--green); border-radius: 8px; background: #fffefa; box-shadow: inset 0 0 0 4px #fffefa, inset 0 0 0 6px var(--green); }
+#photoScrubber::-moz-range-track { height: 56px; background: transparent; }
+#photoScrubber::-moz-range-thumb { width: 14px; height: 50px; border: 3px solid var(--green); border-radius: 8px; background: #fffefa; }
+#photoScrubber:disabled { opacity: .5; cursor: default; }
+.scrub-dates { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 11px; }
+.variant-viewer .empty { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+@media (max-height: 700px) {
+ .variant-viewer { gap: 7px; }
+ .variant-heading h2 { font-size: 18px; }
+ .variant-heading p { font-size: 11px; margin-top: 2px; }
+ .variant-stage { width: min(100%, max(72px, calc(100cqh - 60px))); border-radius: 16px; }
+ .variant-meta { margin-top: 5px; }
+ .variant-caption { font-size: 12px; -webkit-line-clamp: 1; margin-top: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .variant-track { transition: none !important; } }

@@ -103,7 +103,7 @@ class BordaCalculatorTest {
         val p2 = ProposalId("2")
         val durations = mapOf(
             p1 to 90, // 90 min duration
-            p2 to 30  // 30 min duration
+            p2 to 30 // 30 min duration
         )
 
         // Leg 0: starts at 18:00

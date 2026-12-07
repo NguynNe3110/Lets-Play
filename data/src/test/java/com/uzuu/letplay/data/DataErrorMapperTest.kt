@@ -1,14 +1,14 @@
 package com.uzuu.letplay.data
 
+import com.google.gson.Gson
 import com.uzuu.letplay.data.api.ApiErrorParser
 import com.uzuu.letplay.data.api.DataErrorMapper
 import com.uzuu.letplay.shared.error.AppException
-import com.google.gson.Gson
-import retrofit2.HttpException
-import retrofit2.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 
 class DataErrorMapperTest {
     @Test

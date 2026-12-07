@@ -26,7 +26,7 @@ Use `devDebug` for local development. Its ID is separate from the documented Rea
 
 ## Getting started
 
-Use **JDK 21** for Gradle; Java/Kotlin bytecode targets 17. Install Android SDK **34**, Build Tools **34.0.0**; devices need API **24** or later. The project uses Gradle **9.4.1**, AGP **8.3.1**, Kotlin **2.0.21**. See the [version catalog](gradle/libs.versions.toml).
+Use **JDK 21** for Gradle; Java/Kotlin bytecode targets 17. Install Android SDK **34**, Build Tools **35.0.0**; devices need API **24** or later. The project uses Gradle **8.14.3**, AGP **8.8.2**, Kotlin **2.0.21**. See the [version catalog](gradle/libs.versions.toml).
 
 ```bash
 git clone https://github.com/NguynNe3110/Lets-Play.git
@@ -56,11 +56,10 @@ The existing production release check rejects the demo endpoint unless explicitl
 ## Verification
 
 ```powershell
-.\gradlew.bat verifyModuleBoundaries :domain:test :data:test :shared:test
-.\gradlew.bat :app:testDevDebugUnitTest :app:testProdDebugUnitTest :app:assembleDebug
+.\gradlew.bat qualityCheck
 ```
 
-See [testing](docs/testing.md) for reports and validation limits. CI checks module boundaries, unit tests, and both debug variants.
+See [testing](docs/testing.md) for individual gates, reports and validation limits. CI runs formatting, Detekt, source architecture/module boundaries, unit tests, Android lint, both debug APK builds and convention plugin checks as seven independent jobs. Run `.\gradlew.bat spotlessApply` to apply Kotlin/Gradle formatting before checking.
 
 ## License and origin
 

@@ -4,13 +4,13 @@ import android.app.Application
 import com.uzuu.letplay.navigation.AppNavigator
 import com.uzuu.letplay.navigation.AppRoute
 import com.uzuu.letplay.navigation.NavigationObserver
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.io.Closeable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)

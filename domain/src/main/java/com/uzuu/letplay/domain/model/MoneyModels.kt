@@ -15,11 +15,7 @@ enum class SettlementStatus {
     }
 }
 
-data class Allocation(
-    val membershipId: MembershipId,
-    val displayName: String = "",
-    val amount: MoneyVnd
-)
+data class Allocation(val membershipId: MembershipId, val displayName: String = "", val amount: MoneyVnd)
 
 data class Expense(
     val id: String,
@@ -76,12 +72,7 @@ data class LocalExpense(
     }
 }
 
-data class Balance(
-    val membershipId: MembershipId,
-    val displayName: String = "",
-    val netAmount: Long,
-    val memberIndex: Int? = null
-) {
+data class Balance(val membershipId: MembershipId, val displayName: String = "", val netAmount: Long, val memberIndex: Int? = null) {
     val isCreditor: Boolean get() = netAmount > 0
     val isDebtor: Boolean get() = netAmount < 0
     val isSettled: Boolean get() = netAmount == 0L

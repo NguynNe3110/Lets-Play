@@ -32,6 +32,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var logger: AppLogger
+
     @Inject lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,11 +50,13 @@ class MainActivity : ComponentActivity() {
                         SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
                         }
+
                         is SessionState.Ready -> AppNavHost(
                             controller = navController,
                             navigator = navigator,
                             sessionManager = sessionManager
                         )
+
                         is SessionState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(stringResource(R.string.session_restore_failed))

@@ -53,10 +53,7 @@ import com.uzuu.letplay.navigation.NoOpAppNavigator
 import com.uzuu.letplay.resources.R
 import com.uzuu.letplay.resources.theme.BaseTheme
 
-enum class MainTab(
-    @StringRes val titleRes: Int,
-    @DrawableRes val iconRes: Int
-) {
+enum class MainTab(@StringRes val titleRes: Int, @DrawableRes val iconRes: Int) {
     Camera(R.string.tab_camera, R.drawable.ic_tab_camera),
     Rooms(R.string.tab_rooms, R.drawable.ic_tab_rooms),
     Memories(R.string.tab_memories, R.drawable.ic_tab_memories),
@@ -65,11 +62,7 @@ enum class MainTab(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(
-    navigator: AppNavigator = NoOpAppNavigator(),
-    initialTab: MainTab = MainTab.Camera,
-    onTabSelected: (MainTab) -> Unit = {}
-) {
+fun MainScreen(navigator: AppNavigator = NoOpAppNavigator(), initialTab: MainTab = MainTab.Camera, onTabSelected: (MainTab) -> Unit = {}) {
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     Scaffold(
@@ -107,10 +100,13 @@ fun MainScreen(
                 MainTab.Camera -> CameraTabPlaceholder(
                     onOpenRoom = { roomId -> navigator.navigate(AppRoute.RoomDetail(roomId)) }
                 )
+
                 MainTab.Rooms -> RoomsTabPlaceholder(
                     onOpenRoom = { roomId -> navigator.navigate(AppRoute.RoomDetail(roomId)) }
                 )
+
                 MainTab.Memories -> MemoriesTabPlaceholder()
+
                 MainTab.Messages -> MessagesTabPlaceholder()
             }
         }
@@ -118,11 +114,7 @@ fun MainScreen(
 }
 
 @Composable
-fun MainBottomNavigationBar(
-    selectedTab: MainTab,
-    onTabSelect: (MainTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun MainBottomNavigationBar(selectedTab: MainTab, onTabSelect: (MainTab) -> Unit, modifier: Modifier = Modifier) {
     NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -161,10 +153,7 @@ fun MainBottomNavigationBar(
 }
 
 @Composable
-fun CameraTabPlaceholder(
-    onOpenRoom: (String) -> Unit = {},
-    modifier: Modifier = Modifier
-) {
+fun CameraTabPlaceholder(onOpenRoom: (String) -> Unit = {}, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -219,10 +208,7 @@ fun CameraTabPlaceholder(
 }
 
 @Composable
-fun RoomsTabPlaceholder(
-    onOpenRoom: (String) -> Unit = {},
-    modifier: Modifier = Modifier
-) {
+fun RoomsTabPlaceholder(onOpenRoom: (String) -> Unit = {}, modifier: Modifier = Modifier) {
     val sampleRooms = listOf(
         Pair("keo-da-bong-01", "Kèo đá bóng thứ 6"),
         Pair("keo-ca-phe-02", "Cà phê cuối tuần"),
@@ -303,9 +289,7 @@ fun RoomsTabPlaceholder(
 }
 
 @Composable
-fun MemoriesTabPlaceholder(
-    modifier: Modifier = Modifier
-) {
+fun MemoriesTabPlaceholder(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -348,9 +332,7 @@ fun MemoriesTabPlaceholder(
 }
 
 @Composable
-fun MessagesTabPlaceholder(
-    modifier: Modifier = Modifier
-) {
+fun MessagesTabPlaceholder(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()

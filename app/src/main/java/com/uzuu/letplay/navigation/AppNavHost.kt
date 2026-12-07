@@ -54,11 +54,7 @@ import com.uzuu.letplay.ui.users.UsersScreen
 import com.uzuu.letplay.ui.users.UsersViewModel
 
 @Composable
-fun AppNavHost(
-    controller: NavHostController,
-    navigator: AppNavigator,
-    sessionManager: SessionManager
-) {
+fun AppNavHost(controller: NavHostController, navigator: AppNavigator, sessionManager: SessionManager) {
     val sessionState by sessionManager.state.collectAsStateWithLifecycle()
     val isExpired = (sessionState as? SessionState.Ready)?.isExpired == true
     val startDestination = remember(sessionManager) { if (isExpired) "login" else "main" }
@@ -136,10 +132,7 @@ fun AppNavHost(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RoomDetailScreen(
-    roomId: String,
-    navigator: AppNavigator
-) {
+fun RoomDetailScreen(roomId: String, navigator: AppNavigator) {
     Scaffold(
         topBar = {
             TopAppBar(

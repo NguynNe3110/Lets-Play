@@ -1,5 +1,6 @@
 package com.uzuu.letplay.di
 
+import com.google.gson.Gson
 import com.uzuu.letplay.data.api.practice.PracticeApiResponse
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.data.api.practice.auth.AuthDataDto
@@ -22,17 +23,16 @@ import com.uzuu.letplay.domain.usecase.auth.RegisterUseCase
 import com.uzuu.letplay.shared.dispatcher.DispatcherProvider
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.logging.AppLogger
-import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Qualifier
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import javax.inject.Qualifier
-import javax.inject.Singleton
 
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
@@ -63,10 +63,7 @@ object AuthModule {
     @Provides
     @Singleton
     @PublicAuthApi
-    fun providePublicPracticeAuthApi(
-        client: OkHttpClient,
-        gson: Gson
-    ): PracticeAuthApi = Retrofit.Builder()
+    fun providePublicPracticeAuthApi(client: OkHttpClient, gson: Gson): PracticeAuthApi = Retrofit.Builder()
         .baseUrl(PRACTICE_AUTH_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -75,28 +72,20 @@ object AuthModule {
 
     @Provides
     @Singleton
-    fun provideAuthInterceptor(
-        tokenStorage: TokenStorage,
-        @PublicAuthApi publicAuthApi: PracticeAuthApi
-    ): AuthInterceptor = AuthInterceptor(tokenStorage, publicAuthApi)
+    fun provideAuthInterceptor(tokenStorage: TokenStorage, @PublicAuthApi publicAuthApi: PracticeAuthApi): AuthInterceptor =
+        AuthInterceptor(tokenStorage, publicAuthApi)
 
     @Provides
     @Singleton
     @ProtectedHttpClient
-    fun provideProtectedHttpClient(
-        baseClient: OkHttpClient,
-        authInterceptor: AuthInterceptor
-    ): OkHttpClient = baseClient.newBuilder()
+    fun provideProtectedHttpClient(baseClient: OkHttpClient, authInterceptor: AuthInterceptor): OkHttpClient = baseClient.newBuilder()
         .addInterceptor(authInterceptor)
         .build()
 
     @Provides
     @Singleton
     @ProtectedRetrofit
-    fun provideProtectedRetrofit(
-        @ProtectedHttpClient client: OkHttpClient,
-        gson: Gson
-    ): Retrofit = Retrofit.Builder()
+    fun provideProtectedRetrofit(@ProtectedHttpClient client: OkHttpClient, gson: Gson): Retrofit = Retrofit.Builder()
         .baseUrl(PRACTICE_AUTH_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -105,9 +94,8 @@ object AuthModule {
     @Provides
     @Singleton
     @ProtectedAuthApi
-    fun provideProtectedPracticeAuthApi(
-        @ProtectedRetrofit retrofit: Retrofit
-    ): PracticeAuthApi = retrofit.create(PracticeAuthApi::class.java)
+    fun provideProtectedPracticeAuthApi(@ProtectedRetrofit retrofit: Retrofit): PracticeAuthApi =
+        retrofit.create(PracticeAuthApi::class.java)
 
     /**
      * PracticeAuthApi delegating public operations (login, register, refresh) to [PublicAuthApi]
@@ -119,30 +107,19 @@ object AuthModule {
         @PublicAuthApi publicApi: PracticeAuthApi,
         @ProtectedAuthApi protectedApi: PracticeAuthApi
     ): PracticeAuthApi = object : PracticeAuthApi {
-        override suspend fun login(
-            body: LoginRequestDto
-        ): Response<PracticeApiResponse<AuthDataDto>> = publicApi.login(body)
+        override suspend fun login(body: LoginRequestDto): Response<PracticeApiResponse<AuthDataDto>> = publicApi.login(body)
 
-        override suspend fun register(
-            body: RegisterRequestDto
-        ): Response<PracticeApiResponse<AuthDataDto>> = publicApi.register(body)
+        override suspend fun register(body: RegisterRequestDto): Response<PracticeApiResponse<AuthDataDto>> = publicApi.register(body)
 
-        override suspend fun refresh(
-            body: RefreshRequestDto
-        ): Response<PracticeApiResponse<TokensDataDto>> = publicApi.refresh(body)
+        override suspend fun refresh(body: RefreshRequestDto): Response<PracticeApiResponse<TokensDataDto>> = publicApi.refresh(body)
 
-        override suspend fun getMe(): Response<PracticeApiResponse<UserDataDto>> =
-            protectedApi.getMe()
+        override suspend fun getMe(): Response<PracticeApiResponse<UserDataDto>> = protectedApi.getMe()
 
-        override suspend fun logout(): Response<Unit> =
-            protectedApi.logout()
+        override suspend fun logout(): Response<Unit> = protectedApi.logout()
 
-        override suspend fun logoutAll(): Response<Unit> =
-            protectedApi.logoutAll()
+        override suspend fun logoutAll(): Response<Unit> = protectedApi.logoutAll()
 
-        override suspend fun changePassword(
-            body: ChangePasswordRequestDto
-        ): Response<Unit> = protectedApi.changePassword(body)
+        override suspend fun changePassword(body: ChangePasswordRequestDto): Response<Unit> = protectedApi.changePassword(body)
     }
 
     @Provides
@@ -161,9 +138,7 @@ object AuthModule {
 
     @Provides
     @Singleton
-    fun provideAuthRepository(
-        impl: AuthRepositoryImpl
-    ): AuthRepository = impl
+    fun provideAuthRepository(impl: AuthRepositoryImpl): AuthRepository = impl
 
     @Provides
     fun provideLoginUseCase(

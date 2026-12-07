@@ -27,15 +27,12 @@ import com.uzuu.letplay.resources.R
 import com.uzuu.letplay.ui.base.DefaultUiErrorMessageMapper
 
 @Composable
-fun UsersScreen(
-    viewModel: UsersViewModel,
-    modifier: Modifier = Modifier,
-    navigator: AppNavigator
-) {
+fun UsersScreen(viewModel: UsersViewModel, modifier: Modifier = Modifier, navigator: AppNavigator) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     when (val current = state) {
         UsersUiState.Loading -> Text(stringResource(R.string.loading_users), modifier.padding(16.dp))
+
         is UsersUiState.Error -> Column(modifier.padding(16.dp)) {
             val context = LocalContext.current
             val errorMessageMapper = remember(context) { DefaultUiErrorMessageMapper(context) }
@@ -45,6 +42,7 @@ fun UsersScreen(
             Text(errorMessage, color = MaterialTheme.colorScheme.error)
             Button(onClick = viewModel::loadUsers) { Text(stringResource(R.string.button_retry)) }
         }
+
         is UsersUiState.Success -> Column(modifier.fillMaxSize()) {
             Button(
                 onClick = { navigator.navigate(AppRoute.Todo) },

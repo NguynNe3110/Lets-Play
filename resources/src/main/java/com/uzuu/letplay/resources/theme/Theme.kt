@@ -56,10 +56,7 @@ val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun LetsPlayTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
+fun LetsPlayTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
@@ -72,7 +69,5 @@ fun LetsPlayTheme(
  * BaseTheme provides backward compatibility for existing screens and callers.
  */
 @Composable
-fun BaseTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) = LetsPlayTheme(darkTheme = darkTheme, content = content)
+fun BaseTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
+    LetsPlayTheme(darkTheme = darkTheme, content = content)

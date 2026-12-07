@@ -14,11 +14,7 @@ object EqualShareCalculator {
      * - each participant index must be in [0, [totalMembers])
      * - sum of resulting shares exactly equals [amount]
      */
-    fun calculate(
-        amount: MoneyVnd,
-        participants: List<Int>,
-        totalMembers: Int
-    ): List<MoneyVnd> {
+    fun calculate(amount: MoneyVnd, participants: List<Int>, totalMembers: Int): List<MoneyVnd> {
         require(totalMembers >= 0) { "totalMembers must be non-negative: $totalMembers" }
         require(participants.distinct().size == participants.size) {
             "Participant indices must be distinct"
@@ -65,10 +61,7 @@ object EqualShareCalculator {
      * Online version: Divides [amount] equally among [memberIds].
      * Remainder VND is distributed in ascending order of MembershipId string value.
      */
-    fun calculateForMembers(
-        amount: MoneyVnd,
-        memberIds: List<MembershipId>
-    ): Map<MembershipId, MoneyVnd> {
+    fun calculateForMembers(amount: MoneyVnd, memberIds: List<MembershipId>): Map<MembershipId, MoneyVnd> {
         require(memberIds.distinct().size == memberIds.size) {
             "MembershipIds must be distinct"
         }

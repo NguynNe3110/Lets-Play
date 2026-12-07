@@ -37,14 +37,14 @@ On Windows, replace `./gradlew` with `.\gradlew.bat`.
 Run the checks relevant to your change. For application or architecture changes, use:
 
 ```bash
-./gradlew verifyModuleBoundaries
-./gradlew :domain:test :data:test :shared:test :app:testDevDebugUnitTest :app:testProdDebugUnitTest
-./gradlew :app:assembleDebug :app:lintDebug
+./gradlew spotlessApply
+./gradlew qualityCheck
 ```
 
 Add a regression test for a behavior fix when it protects a meaningful failure case.
 Include device testing results when changing interactions that need a real Android environment.
 Existing lint warnings are documented in [testing](docs/testing.md); avoid introducing unrelated warnings.
+Quality tooling lives in `build-logic/`; keep its five-module dependency policy aligned with the source architecture checks. Formatting adoption covers Kotlin and Gradle sources, including tests and build logic. Do not add a baseline or disable a gate to hide a violation.
 
 ## Documentation and diagrams
 

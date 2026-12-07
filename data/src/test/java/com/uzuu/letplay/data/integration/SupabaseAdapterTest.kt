@@ -11,7 +11,6 @@ import com.uzuu.letplay.domain.usecase.GetTodosOutput
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.NetworkErrorKind
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.test.runTest
 import java.net.SocketTimeoutException
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -21,6 +20,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class SupabaseAdapterTest {
 

@@ -1,0 +1,252 @@
+/* 3D spring helix variants (X-axis and Y-axis) with vertical-feed card anatomy (caption, author, reply + emojis). */
+.page-feed main:has(.variant-spring) {
+  display: flex;
+  overflow: hidden;
+  padding: 0 18px calc(var(--nav-space) - 10px + env(safe-area-inset-bottom));
+}
+.page-feed:has(.variant-spring) .mobile-nav {
+  display: grid;
+}
+.variant-spring {
+  gap: 8px;
+}
+.spring-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.spring-axis-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--pale);
+  border-radius: 16px;
+}
+.spring-axis-switch button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  background: transparent;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+.spring-axis-switch button.active {
+  background: var(--paper);
+  color: var(--green);
+  box-shadow: 0 2px 6px #24372f12;
+}
+.spring-selected {
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.spring-window {
+  width: calc(100% + 36px);
+  margin: 0 -18px;
+  padding: 0 18px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.spring-stage {
+  position: relative;
+  width: min(100%, max(72px, calc(100cqh - 44px)));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.spring-stage:active {
+  cursor: grabbing;
+}
+.spring-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 26px #173f321e;
+}
+.spring-card[data-slot="-1"],
+.spring-card[data-slot="1"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.spring-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--paper);
+}
+.spring-photo:active {
+  opacity: 1;
+}
+.spring-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+.spring-photo .photo-caption {
+  bottom: 14px;
+  max-width: calc(100% - 28px);
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: rgba(23, 36, 30, 0.72);
+  color: #fffefa;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spring-author {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  padding: 10px 4px 2px;
+}
+.spring-reply {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin: 0;
+  width: 100%;
+}
+.spring-paging {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 6px;
+}
+.spring-paging .icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--pale);
+}
+.spring-paging .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.spring-paging-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+}
+@media (max-width: 360px) {
+  .page-feed main:has(.variant-spring) {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .spring-window {
+    width: calc(100% + 28px);
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+  .spring-reply {
+    margin: 0;
+    padding: 3px 6px 3px 13px;
+  }
+  .spring-reply .reaction {
+    min-width: 32px;
+    padding: 0 3px;
+  }
+}
+@media (max-height: 700px) {
+  .page-feed main:has(.variant-spring) {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+  .page-feed:has(.variant-spring) .mobile-nav {
+    bottom: 10px;
+  }
+  .page-feed:has(.variant-spring) .mobile-nav button {
+    min-height: 48px;
+  }
+  .variant-spring {
+    gap: 5px;
+  }
+  .spring-axis-switch button {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+  .spring-toolbar .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .spring-stage {
+    width: min(100%, max(72px, calc(100cqh - 32px)));
+  }
+  .spring-card {
+    border-radius: 20px;
+  }
+  .spring-photo .photo-caption {
+    bottom: 10px;
+    padding: 5px 10px;
+    font-size: 11px;
+    -webkit-line-clamp: 1;
+  }
+  .spring-author {
+    padding: 6px 4px 0;
+    font-size: 13px;
+  }
+  .spring-reply > button {
+    min-height: 42px;
+    font-size: 12px;
+  }
+  .spring-reply .reaction {
+    height: 40px;
+    font-size: 19px;
+  }
+  .spring-paging {
+    grid-template-columns: 40px 1fr 40px;
+  }
+  .spring-paging .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spring-stage {
+    perspective: none;
+  }
+  .spring-card {
+    transform: none !important;
+    box-shadow: none;
+  }
+}

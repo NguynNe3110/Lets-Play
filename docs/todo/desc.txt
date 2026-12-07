@@ -1,0 +1,5 @@
+Ghi chú nguồn — 2026-12-07: Phản ánh/yêu cầu được mang từ app Flutter; chưa tái hiện trên base Kotlin. Giữ nội dung gốc bên dưới để tra cứu, không coi hardcode/giật/avatar là lỗi Kotlin đã xác minh. Khi triển khai, đối chiếu docs/plans/PLANS.md và source screen/ViewModel tương ứng.
+
+muốn refactor UI đơn giản mà vẫn giữ được UX,
++ hiện tại ở màn hình cài đặt tài khoản đang có logic là khi nhấn vào thì mới gọi API để cập nhật UI, nó khiến UI bị giật và làm lộ ra đang hardcode data, header của màn hình home, kèo, tin nhắn, thời gian phải được đồng nhất, hiện tại avatar chỉ hiển thị ở màn hình home, còn lại những màn hình khác vẫn đang hardcode data thì phải
++

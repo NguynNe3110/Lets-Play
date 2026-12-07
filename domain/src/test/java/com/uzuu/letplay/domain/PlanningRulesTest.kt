@@ -80,13 +80,26 @@ class PlanningRulesTest {
         state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.AddProposal(p3)) as PlanningRules.Result.Success).newState
 
         // Reopen plan for editing draft
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.ReopenPlan(isHost = true)) as PlanningRules.Result.Success).newState
+        state =
+            (PlanningRules.reduce(state, PlanningRules.PlanningAction.ReopenPlan(isHost = true)) as PlanningRules.Result.Success).newState
 
         // Select p3 into draft
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.SelectProposal(p3.id, isSelected = true, isHost = true)) as PlanningRules.Result.Success).newState
+        state =
+            (
+                PlanningRules.reduce(
+                    state,
+                    PlanningRules.PlanningAction.SelectProposal(p3.id, isSelected = true, isHost = true)
+                ) as PlanningRules.Result.Success
+                ).newState
 
         // Change draft start time
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.SetDraftStartTime("19:30", isHost = true)) as PlanningRules.Result.Success).newState
+        state =
+            (
+                PlanningRules.reduce(
+                    state,
+                    PlanningRules.PlanningAction.SetDraftStartTime("19:30", isHost = true)
+                ) as PlanningRules.Result.Success
+                ).newState
 
         // Published plan is untouched while draft is modified!
         assertEquals(listOf(p1.id, p2.id), state.publishedPlan?.orderedProposals)
@@ -94,7 +107,10 @@ class PlanningRulesTest {
         assertEquals(setOf(p1.id), state.completedProposals)
 
         // Now host seals the new plan
-        val sealResult = PlanningRules.reduce(state, PlanningRules.PlanningAction.SealPlan(isHost = true, reason = "", timestampMillis = 1000L))
+        val sealResult = PlanningRules.reduce(
+            state,
+            PlanningRules.PlanningAction.SealPlan(isHost = true, reason = "", timestampMillis = 1000L)
+        )
         assertIs<PlanningRules.Result.Success>(sealResult)
         state = sealResult.newState
 
@@ -145,7 +161,13 @@ class PlanningRulesTest {
         state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.AddProposal(p3)) as PlanningRules.Result.Success).newState
 
         // Vote on p3
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.CastVote(p3.id, "host", VoteValue.VERY_WANT)) as PlanningRules.Result.Success).newState
+        state =
+            (
+                PlanningRules.reduce(
+                    state,
+                    PlanningRules.PlanningAction.CastVote(p3.id, "host", VoteValue.VERY_WANT)
+                ) as PlanningRules.Result.Success
+                ).newState
         assertEquals(VoteValue.VERY_WANT, state.votesByMember["host"]?.get(p3.id))
 
         // Edit p3
@@ -164,13 +186,16 @@ class PlanningRulesTest {
     @Test
     fun sealRequiresReasonIfDeviatingFromBordaOrdering() {
         var state = createInitialPlanState()
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.ReopenPlan(isHost = true)) as PlanningRules.Result.Success).newState
+        state =
+            (PlanningRules.reduce(state, PlanningRules.PlanningAction.ReopenPlan(isHost = true)) as PlanningRules.Result.Success).newState
 
         // Ballots suggest [p2, p1]
-        state = (PlanningRules.reduce(
-            state,
-            PlanningRules.PlanningAction.SubmitOrderBallot("member1", listOf(p2.id, p1.id))
-        ) as PlanningRules.Result.Success).newState
+        state = (
+            PlanningRules.reduce(
+                state,
+                PlanningRules.PlanningAction.SubmitOrderBallot("member1", listOf(p2.id, p1.id))
+            ) as PlanningRules.Result.Success
+            ).newState
 
         // Draft order is [p1, p2], which differs from Borda suggestion [p2, p1]
         val sealWithoutReason = PlanningRules.reduce(
@@ -187,9 +212,58 @@ class PlanningRulesTest {
     }
 
     @Test
+    fun removingAnUnscheduledProposalCleansOnlyItsVotesAndDraftReferences() {
+        val p3 = Proposal(id = ProposalId("3"), title = "Ảnh nhóm")
+        val original = createInitialPlanState().copy(
+            proposals = listOf(p1, p2, p3),
+            draft = PlanDraft(selectedProposals = listOf(p1.id, p3.id), orderedProposals = listOf(p3.id, p1.id)),
+            votesByMember = mapOf("host" to mapOf(p1.id to VoteValue.VERY_WANT, p3.id to VoteValue.CAN_JOIN))
+        )
+
+        val result = PlanningRules.reduce(original, PlanningRules.PlanningAction.RemoveProposal(p3.id, editorIsOwner = true))
+        val updated = assertIs<PlanningRules.Result.Success>(result).newState
+
+        assertEquals(listOf(p1, p2), updated.proposals)
+        assertEquals(listOf(p1.id), updated.draft.selectedProposals)
+        assertEquals(listOf(p1.id), updated.draft.orderedProposals)
+        assertEquals(mapOf("host" to mapOf(p1.id to VoteValue.VERY_WANT)), updated.votesByMember)
+        assertEquals(original.publishedPlan, updated.publishedPlan)
+        assertEquals(original.completedProposals, updated.completedProposals)
+    }
+
+    @Test
+    fun everyPlanningActionIsRejectedAfterTheRoomEnds() {
+        val state = createInitialPlanState().copy(lifecycle = RoomLifecycle.ENDED)
+        val actions = listOf(
+            PlanningRules.PlanningAction.AddProposal(p1),
+            PlanningRules.PlanningAction.EditProposal(p1.id, true, "Đổi", ""),
+            PlanningRules.PlanningAction.RemoveProposal(p1.id, true),
+            PlanningRules.PlanningAction.CastVote(p1.id, "member", VoteValue.PASS),
+            PlanningRules.PlanningAction.SelectProposal(p1.id, true, true),
+            PlanningRules.PlanningAction.ReorderDraft(listOf(p1.id)),
+            PlanningRules.PlanningAction.SetDraftStartTime("19:30", true),
+            PlanningRules.PlanningAction.SubmitOrderBallot("member", listOf(p1.id)),
+            PlanningRules.PlanningAction.SealPlan(true, "", 1000L),
+            PlanningRules.PlanningAction.ReopenPlan(true),
+            PlanningRules.PlanningAction.ToggleCompletion(p1.id),
+            PlanningRules.PlanningAction.EndRoom(true, 1000L)
+        )
+
+        actions.forEach { action ->
+            assertIs<PlanningRules.Result.Failure>(PlanningRules.reduce(state, action))
+        }
+    }
+
+    @Test
     fun locksContributionsAfterRoomEnded() {
         var state = createInitialPlanState()
-        state = (PlanningRules.reduce(state, PlanningRules.PlanningAction.EndRoom(isHost = true, timestampMillis = 5000L)) as PlanningRules.Result.Success).newState
+        state =
+            (
+                PlanningRules.reduce(
+                    state,
+                    PlanningRules.PlanningAction.EndRoom(isHost = true, timestampMillis = 5000L)
+                ) as PlanningRules.Result.Success
+                ).newState
         assertEquals(RoomLifecycle.ENDED, state.lifecycle)
 
         // Actions fail once ended

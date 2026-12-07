@@ -1,23 +1,21 @@
 package com.uzuu.letplay.ui.users
 
-import com.uzuu.letplay.shared.error.ErrorMapper
-import kotlinx.coroutines.Job
-import com.uzuu.letplay.domain.usecase.GetUsersUseCase
 import com.uzuu.letplay.domain.usecase.GetUsersInput
+import com.uzuu.letplay.domain.usecase.GetUsersUseCase
+import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.retry.RetryConfig
 import com.uzuu.letplay.ui.base.BaseViewModel
 import com.uzuu.letplay.ui.base.LoadingKey
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
 @HiltViewModel
-class UsersViewModel @Inject constructor(
-    private val getUsersUseCase: GetUsersUseCase,
-    errorMapper: ErrorMapper
-) : BaseViewModel(errorMapper) {
+class UsersViewModel @Inject constructor(private val getUsersUseCase: GetUsersUseCase, errorMapper: ErrorMapper) :
+    BaseViewModel(errorMapper) {
     private var loadJob: Job? = null
     private var paginationJob: Job? = null
     private val _uiState = MutableStateFlow<UsersUiState>(UsersUiState.Loading)

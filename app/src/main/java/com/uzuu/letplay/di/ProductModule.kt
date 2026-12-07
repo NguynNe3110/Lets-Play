@@ -1,5 +1,6 @@
 package com.uzuu.letplay.di
 
+import com.google.gson.Gson
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.data.api.practice.PracticeProductApi
 import com.uzuu.letplay.data.repository.ProductRepositoryImpl
@@ -10,16 +11,15 @@ import com.uzuu.letplay.domain.usecase.GetProductsUseCase
 import com.uzuu.letplay.shared.dispatcher.DispatcherProvider
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.logging.AppLogger
-import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Qualifier
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import javax.inject.Qualifier
-import javax.inject.Singleton
 
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
@@ -33,16 +33,12 @@ object ProductModule {
 
     @Provides
     @Singleton
-    fun providePracticeDataErrorMapper(gson: Gson): PracticeDataErrorMapper =
-        PracticeDataErrorMapper(gson)
+    fun providePracticeDataErrorMapper(gson: Gson): PracticeDataErrorMapper = PracticeDataErrorMapper(gson)
 
     @Provides
     @Singleton
     @PracticeRetrofit
-    fun providePracticeRetrofit(
-        client: OkHttpClient,
-        gson: Gson
-    ): Retrofit = Retrofit.Builder()
+    fun providePracticeRetrofit(client: OkHttpClient, gson: Gson): Retrofit = Retrofit.Builder()
         .baseUrl(PRACTICE_API_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -50,9 +46,8 @@ object ProductModule {
 
     @Provides
     @Singleton
-    fun providePracticeProductApi(
-        @PracticeRetrofit retrofit: Retrofit
-    ): PracticeProductApi = retrofit.create(PracticeProductApi::class.java)
+    fun providePracticeProductApi(@PracticeRetrofit retrofit: Retrofit): PracticeProductApi =
+        retrofit.create(PracticeProductApi::class.java)
 
     @Provides
     @Singleton
@@ -68,9 +63,7 @@ object ProductModule {
 
     @Provides
     @Singleton
-    fun provideProductRepository(
-        impl: ProductRepositoryImpl
-    ): ProductRepository = impl
+    fun provideProductRepository(impl: ProductRepositoryImpl): ProductRepository = impl
 
     @Provides
     fun provideGetProductsUseCase(
