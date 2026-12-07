@@ -2,16 +2,28 @@
 <resources>
     <!-- Brand & Accent -->
     <color name="primary_green">#FF1E5128</color>
+    <color name="green_medium">#FF245C49</color>
     <color name="secondary_accent">#FF4E9F3D</color>
     <color name="soft_green">#FFEAF1E9</color>
     <color name="accent_rust">#FFAE422C</color>
+    <color name="peach">#FFFAEDE3</color>
+    <color name="lavender">#FFEEEAF6</color>
+    <color name="danger_surface">#FFFFF5EF</color>
+    <color name="danger_border">#FFEED7CA</color>
 
     <!-- Backgrounds & Surfaces -->
     <color name="cream_background">#FFF7F6F2</color>
     <color name="cream_surface">#FFF8F9FA</color>
+    <color name="paper_ivory">#FFFFFEFA</color>
     <color name="dark_background">#FF080A09</color>
     <color name="dark_surface">#FF191A19</color>
     <color name="dark_surface_variant">#FF242825</color>
+
+    <!-- Unified Logo Colors -->
+    <color name="logo_bg_start">#FF244D39</color>
+    <color name="logo_bg_end">#FF0F241B</color>
+    <color name="logo_sparkle_start">#FFF6AE6D</color>
+    <color name="logo_sparkle_end">#FFC87442</color>
 
     <!-- Text -->
     <color name="text_primary">#FF24372F</color>
