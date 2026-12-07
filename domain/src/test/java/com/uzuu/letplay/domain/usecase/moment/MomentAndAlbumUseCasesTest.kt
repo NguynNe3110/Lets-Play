@@ -47,7 +47,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class MomentAndAlbumUseCasesTest {
@@ -181,11 +180,10 @@ class MomentAndAlbumUseCasesTest {
 
     @Test
     fun cameraHomeDataHandles401And404GracefullyAndPropagates500() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val momentRepo = FakeMomentRepo()
         val socialRepo = StubSocialRepo()
         val roomRepo = StubRoomRepo()
-        val useCase = GetCameraHomeDataUseCase(momentRepo, socialRepo, roomRepo, dispatcher)
+        val useCase = GetCameraHomeDataUseCase(momentRepo, socialRepo, roomRepo)
 
         momentRepo.accountResult = Result.Failure(AppException.ServerError(httpCode = 403))
         socialRepo.unreadResult = Result.Failure(AppException.ServerError(httpCode = 404))
@@ -205,29 +203,28 @@ class MomentAndAlbumUseCasesTest {
 
     @Test
     fun momentAndAlbumUseCasesValidateAndExecute() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val momentRepo = FakeMomentRepo()
         val photoRepo = FakePhotoRepo()
 
-        val uploadMedia = UploadMediaUseCase(momentRepo, dispatcher)
-        val getMediaAsset = GetMediaAssetUseCase(momentRepo, dispatcher)
-        val publishMoment = PublishMomentUseCase(momentRepo, dispatcher)
-        val addPlacements = AddMomentPlacementsUseCase(momentRepo, dispatcher)
-        val getMyMoments = GetMyMomentsUseCase(momentRepo, dispatcher)
-        val getMomentDetail = GetMomentDetailUseCase(momentRepo, dispatcher)
-        val deleteMoment = DeleteMomentUseCase(momentRepo, dispatcher)
-        val removePlacement = RemovePlacementUseCase(momentRepo, dispatcher)
-        val toggleReaction = TogglePhotoReactionUseCase(momentRepo, dispatcher)
-        val getPlacementComments = GetPlacementCommentsUseCase(momentRepo, dispatcher)
-        val addPlacementComment = AddPlacementCommentUseCase(momentRepo, dispatcher)
-        val deletePhotoComment = DeletePhotoCommentUseCase(momentRepo, dispatcher)
+        val uploadMedia = UploadMediaUseCase(momentRepo)
+        val getMediaAsset = GetMediaAssetUseCase(momentRepo)
+        val publishMoment = PublishMomentUseCase(momentRepo)
+        val addPlacements = AddMomentPlacementsUseCase(momentRepo)
+        val getMyMoments = GetMyMomentsUseCase(momentRepo)
+        val getMomentDetail = GetMomentDetailUseCase(momentRepo)
+        val deleteMoment = DeleteMomentUseCase(momentRepo)
+        val removePlacement = RemovePlacementUseCase(momentRepo)
+        val toggleReaction = TogglePhotoReactionUseCase(momentRepo)
+        val getPlacementComments = GetPlacementCommentsUseCase(momentRepo)
+        val addPlacementComment = AddPlacementCommentUseCase(momentRepo)
+        val deletePhotoComment = DeletePhotoCommentUseCase(momentRepo)
 
-        val getRoomAlbum = GetRoomAlbumUseCase(photoRepo, dispatcher)
-        val getAlbumPhotos = GetAlbumPhotosUseCase(photoRepo, dispatcher)
-        val updatePolicy = UpdateAlbumPolicyUseCase(photoRepo, dispatcher)
-        val getAlbumComments = GetAlbumCommentsUseCase(photoRepo, dispatcher)
-        val addAlbumComment = AddAlbumCommentUseCase(photoRepo, dispatcher)
-        val deleteAlbumComment = DeleteAlbumCommentUseCase(photoRepo, dispatcher)
+        val getRoomAlbum = GetRoomAlbumUseCase(photoRepo)
+        val getAlbumPhotos = GetAlbumPhotosUseCase(photoRepo)
+        val updatePolicy = UpdateAlbumPolicyUseCase(photoRepo)
+        val getAlbumComments = GetAlbumCommentsUseCase(photoRepo)
+        val addAlbumComment = AddAlbumCommentUseCase(photoRepo)
+        val deleteAlbumComment = DeleteAlbumCommentUseCase(photoRepo)
 
         assertIs<Result.Failure>(uploadMedia(ByteArray(0), "photo.jpg"))
         assertIs<Result.Success<MediaAssetOutput>>(uploadMedia(byteArrayOf(1, 2, 3), "photo.jpg", "image/jpeg"))

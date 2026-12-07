@@ -47,10 +47,10 @@ class AccountAuthViewModelTest {
     }
 
     private fun createModel() = AccountAuthViewModel(
-        login = AccountLoginUseCase(repository, dispatcher),
-        register = AccountRegisterUseCase(repository, dispatcher),
-        googleLogin = GoogleLoginUseCase(repository, dispatcher),
-        publicConfig = GetPublicConfigUseCase(repository, dispatcher),
+        login = AccountLoginUseCase(repository),
+        register = AccountRegisterUseCase(repository),
+        googleLogin = GoogleLoginUseCase(repository),
+        publicConfig = GetPublicConfigUseCase(repository),
         config = AppConfig(AppEnvironment.DEV, "https://api.example.test/")
     ).also { store.retainForCleanup("accountAuth", it) }
 

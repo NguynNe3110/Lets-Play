@@ -17,15 +17,14 @@ import com.uzuu.letplay.domain.usecase.ObserveTodosUseCase
 import com.uzuu.letplay.domain.usecase.ToggleTodoInput
 import com.uzuu.letplay.domain.usecase.ToggleTodoOutput
 import com.uzuu.letplay.domain.usecase.ToggleTodoUseCase
-import com.uzuu.letplay.domain.usecase.base.BaseFlowUseCase
 import com.uzuu.letplay.domain.usecase.base.BaseInput
 import com.uzuu.letplay.domain.usecase.base.BaseOutput
-import com.uzuu.letplay.domain.usecase.base.BaseSyncUseCase
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
 import com.uzuu.letplay.domain.usecase.base.NoInput
 import com.uzuu.letplay.domain.usecase.base.NoOutput
 import com.uzuu.letplay.domain.usecase.base.PageResult
 import com.uzuu.letplay.shared.error.AppException
+import com.uzuu.letplay.shared.extension.asAppResult
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,116 +39,61 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.single
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class UseCaseContractsTest {
 
-    private data class DummyInput(val value: String) : BaseInput
-    private data class DummyOutput(val result: String) : BaseOutput
-
     // -------------------------------------------------------------
-    // 1. BaseSyncUseCase contracts
+    // 1. runCatchingApp contracts
     // -------------------------------------------------------------
     @Test
-    fun syncUseCaseReturnsSuccessOnNormalExecution() {
-        val useCase = object : BaseSyncUseCase<DummyInput, DummyOutput>() {
-            override fun execute(params: DummyInput): DummyOutput = DummyOutput("echo: ${params.value}")
-        }
-
-        val result = useCase(DummyInput("hello"))
-        assertIs<Result.Success<DummyOutput>>(result)
-        assertEquals("echo: hello", result.data.result)
+    fun runCatchingAppReturnsSuccessOnNormalExecution() = runTest {
+        val result = runCatchingApp { "async: data" }
+        assertIs<Result.Success<String>>(result)
+        assertEquals("async: data", result.data)
     }
 
     @Test
-    fun syncUseCaseReturnsFailureForThrownError() {
-        val useCase = object : BaseSyncUseCase<DummyInput, DummyOutput>() {
-            override fun execute(params: DummyInput): DummyOutput = error("boom")
-        }
-
-        val result = useCase(DummyInput("hello"))
+    fun runCatchingAppReturnsFailureForThrownError() = runTest {
+        val result = runCatchingApp<String> { throw IllegalStateException("async error") }
         assertIs<Result.Failure>(result)
     }
 
     @Test
-    fun syncUseCasePropagatesCancellation() {
-        val useCase = object : BaseSyncUseCase<DummyInput, DummyOutput>() {
-            override fun execute(params: DummyInput): DummyOutput = throw CancellationException("sync cancelled")
-        }
-
+    fun runCatchingAppPropagatesCancellation() = runTest {
         assertFailsWith<CancellationException> {
-            useCase(DummyInput("hello"))
+            runCatchingApp<String> { throw CancellationException("cancelled") }
         }
     }
 
     // -------------------------------------------------------------
-    // 2. BaseUseCase (Suspend) contracts
+    // 2. Flow.asAppResult() contracts
     // -------------------------------------------------------------
     @Test
-    fun suspendUseCaseReturnsSuccessOnNormalExecution() = runTest {
-        val useCase = object : BaseUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override suspend fun execute(params: DummyInput): DummyOutput = DummyOutput("async: ${params.value}")
-        }
-
-        val result = useCase(DummyInput("data"))
-        assertIs<Result.Success<DummyOutput>>(result)
-        assertEquals("async: data", result.data.result)
-    }
-
-    @Test
-    fun suspendUseCaseReturnsFailureForThrownError() = runTest {
-        val useCase = object : BaseUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override suspend fun execute(params: DummyInput): DummyOutput = throw IllegalStateException("async error")
-        }
-
-        val result = useCase(DummyInput("test"))
-        assertIs<Result.Failure>(result)
-    }
-
-    @Test
-    fun suspendUseCasePropagatesCancellation() = runTest {
-        val useCase = object : BaseUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override suspend fun execute(params: DummyInput): DummyOutput = throw CancellationException("cancelled")
-        }
-        assertFailsWith<CancellationException> { useCase(DummyInput("test")) }
-    }
-
-    // -------------------------------------------------------------
-    // 3. BaseFlowUseCase contracts
-    // -------------------------------------------------------------
-    @Test
-    fun flowUseCaseEmitsMappedSuccess() = runTest {
-        val useCase = object : BaseFlowUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override fun execute(params: DummyInput): Flow<DummyOutput> =
-                flowOf(DummyOutput("${params.value}_1"), DummyOutput("${params.value}_2"))
-        }
-
-        val firstResult = useCase(DummyInput("item")).first()
-        assertIs<Result.Success<DummyOutput>>(firstResult)
-        assertEquals("item_1", firstResult.data.result)
-    }
-
-    @Test
-    fun flowConstructionErrorsAreMappedDuringCollection() = runTest {
-        val useCase = object : BaseFlowUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override fun execute(params: DummyInput): Flow<DummyOutput> = error("failed before flow was created")
-        }
-        assertIs<Result.Failure>(useCase(DummyInput("item")).single())
+    fun flowAsAppResultEmitsMappedSuccess() = runTest {
+        val firstResult = flowOf("item_1", "item_2").asAppResult().first()
+        assertIs<Result.Success<String>>(firstResult)
+        assertEquals("item_1", firstResult.data)
     }
 
     @Test
     fun flowStreamErrorsAreMappedDuringCollection() = runTest {
-        val useCase = object : BaseFlowUseCase<DummyInput, DummyOutput>(StandardTestDispatcher(testScheduler)) {
-            override fun execute(params: DummyInput): Flow<DummyOutput> = flow {
-                throw IllegalStateException("stream error")
-            }
-        }
-        assertIs<Result.Failure>(useCase(DummyInput("item")).single())
+        val stream = flow<String> {
+            throw IllegalStateException("stream error")
+        }.asAppResult()
+        assertIs<Result.Failure>(stream.single())
+    }
+
+    @Test
+    fun flowAsAppResultPropagatesCancellation() = runTest {
+        val stream = flow<String> {
+            throw CancellationException("flow cancelled")
+        }.asAppResult()
+        assertFailsWith<CancellationException> { stream.single() }
     }
 
     // -------------------------------------------------------------
-    // 4. NoInput & NoOutput contracts
+    // 3. NoInput & NoOutput contracts
     // -------------------------------------------------------------
     @Test
     fun noInputAndNoOutputImplementBaseContracts() {
@@ -160,12 +104,12 @@ class UseCaseContractsTest {
     }
 
     // -------------------------------------------------------------
-    // 5. AddTodoUseCase contract
+    // 4. AddTodoUseCase contract
     // -------------------------------------------------------------
     @Test
     fun addTodoUseCaseSuccessContract() = runTest {
         val fakeRepo = FakeTodoRepository()
-        val useCase = AddTodoUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = AddTodoUseCase(fakeRepo)
 
         val result = useCase(AddTodoInput("Buy milk"))
         assertIs<Result.Success<AddTodoOutput>>(result)
@@ -181,7 +125,7 @@ class UseCaseContractsTest {
     @Test
     fun addTodoUseCaseEmptyTitleThrowsValidationError() = runTest {
         val fakeRepo = FakeTodoRepository()
-        val useCase = AddTodoUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = AddTodoUseCase(fakeRepo)
 
         val result = useCase(AddTodoInput("   "))
         assertIs<Result.Failure>(result)
@@ -189,57 +133,47 @@ class UseCaseContractsTest {
     }
 
     // -------------------------------------------------------------
-    // 6. GetTodosUseCase contract
+    // 5. GetTodosUseCase contract
     // -------------------------------------------------------------
     @Test
     fun getTodosUseCaseSuccessContract() = runTest {
         val fakeRepo = FakeTodoRepository(
             initialTodos = listOf(Todo(id = "1", title = "Task 1"), Todo(id = "2", title = "Task 2"))
         )
-        val useCase = GetTodosUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetTodosUseCase(fakeRepo)
 
-        val result = useCase(NoInput)
+        val result = useCase()
         assertIs<Result.Success<GetTodosOutput>>(result)
         assertEquals(2, result.data.todos.size)
         assertEquals(2, result.data.size) // via List delegation
         assertEquals("Task 1", result.data[0].title)
-
-        // Parameterless invoke
-        val resultNoArg = useCase()
-        assertIs<Result.Success<GetTodosOutput>>(resultNoArg)
-        assertEquals(2, resultNoArg.data.todos.size)
     }
 
     // -------------------------------------------------------------
-    // 7. ObserveTodosUseCase contract
+    // 6. ObserveTodosUseCase contract
     // -------------------------------------------------------------
     @Test
     fun observeTodosUseCaseSuccessContract() = runTest {
         val fakeRepo = FakeTodoRepository(
             initialTodos = listOf(Todo(id = "1", title = "Active 1"))
         )
-        val useCase = ObserveTodosUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = ObserveTodosUseCase(fakeRepo)
 
-        val result = useCase(NoInput).first()
+        val result = useCase().first()
         assertIs<Result.Success<ObserveTodosOutput>>(result)
         assertEquals(1, result.data.todos.size)
         assertEquals("Active 1", result.data[0].title)
-
-        // Parameterless invoke
-        val resultNoArg = useCase().first()
-        assertIs<Result.Success<ObserveTodosOutput>>(resultNoArg)
-        assertEquals(1, resultNoArg.data.todos.size)
     }
 
     // -------------------------------------------------------------
-    // 8. ToggleTodoUseCase contract
+    // 7. ToggleTodoUseCase contract
     // -------------------------------------------------------------
     @Test
     fun toggleTodoUseCaseSuccessContract() = runTest {
         val fakeRepo = FakeTodoRepository(
             initialTodos = listOf(Todo(id = "1", title = "Item 1", isCompleted = false))
         )
-        val useCase = ToggleTodoUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = ToggleTodoUseCase(fakeRepo)
 
         val result = useCase(ToggleTodoInput("1"))
         assertIs<Result.Success<ToggleTodoOutput>>(result)
@@ -252,7 +186,7 @@ class UseCaseContractsTest {
     }
 
     // -------------------------------------------------------------
-    // 9. GetUsersUseCase contract
+    // 8. GetUsersUseCase contract
     // -------------------------------------------------------------
     @Test
     fun getUsersUseCaseSuccessContract() = runTest {
@@ -261,7 +195,7 @@ class UseCaseContractsTest {
             User(id = 2, name = "Bob", username = "bob", email = "bob@example.com", phone = null, website = null)
         )
         val fakeRepo = FakeUserRepository(users)
-        val useCase = GetUsersUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetUsersUseCase(fakeRepo)
 
         val result = useCase(GetUsersInput(page = 1, pageSize = 2))
         assertIs<Result.Success<GetUsersOutput>>(result)
@@ -275,7 +209,7 @@ class UseCaseContractsTest {
     @Test
     fun getUsersUseCaseValidatesPageAndPageSize() = runTest {
         val fakeRepo = FakeUserRepository(emptyList())
-        val useCase = GetUsersUseCase(fakeRepo, StandardTestDispatcher(testScheduler))
+        val useCase = GetUsersUseCase(fakeRepo)
 
         val invalidPageResult = useCase(GetUsersInput(page = 0, pageSize = 10))
         assertIs<Result.Failure>(invalidPageResult)

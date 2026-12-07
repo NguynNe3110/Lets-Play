@@ -15,22 +15,16 @@ import com.uzuu.letplay.domain.repository.MomentRepository
 import com.uzuu.letplay.domain.repository.RoomMembershipRepository
 import com.uzuu.letplay.domain.repository.SocialRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
-import com.uzuu.letplay.domain.usecase.base.BaseNoInputUseCase
 import com.uzuu.letplay.domain.usecase.base.BaseOutput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
-import com.uzuu.letplay.domain.usecase.base.NoInput
 import com.uzuu.letplay.domain.usecase.base.NoOutput
 import com.uzuu.letplay.domain.usecase.base.requireCondition
 import com.uzuu.letplay.domain.usecase.base.requireNonBlank
 import com.uzuu.letplay.shared.error.AppException
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.map
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -116,115 +110,97 @@ private fun <T> Result<T>.orDefaultOnAuthOrNotFound(fallback: T): T = when (this
     }
 }
 
-class GetCameraHomeDataUseCase(
+class GetCameraHomeDataUseCase @Inject constructor(
     private val momentRepository: MomentRepository,
     private val socialRepository: SocialRepository,
-    private val roomMembershipRepository: RoomMembershipRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<CameraHomeDataOutput>(dispatcher, logger, errorMapper) {
+    private val roomMembershipRepository: RoomMembershipRepository
+) {
 
-    override suspend fun execute(params: NoInput): CameraHomeDataOutput = coroutineScope {
-        val feedDeferred = async { momentRepository.getPhotoFeed() }
-        val momentsDeferred = async { momentRepository.getMyMoments() }
-        val friendsDeferred = async { socialRepository.getFriends() }
-        val accountDeferred = async { momentRepository.getCurrentAccount() }
-        val requestsDeferred = async { socialRepository.getFriendRequests() }
-        val blockedDeferred = async { socialRepository.getBlockedUsers() }
-        val roomsDeferred = async { roomMembershipRepository.getMyRooms() }
-        val unreadDeferred = async { socialRepository.getUnreadSummary() }
+    suspend operator fun invoke(): Result<CameraHomeDataOutput> = runCatchingApp {
+        coroutineScope {
+            val feedDeferred = async { momentRepository.getPhotoFeed() }
+            val momentsDeferred = async { momentRepository.getMyMoments() }
+            val friendsDeferred = async { socialRepository.getFriends() }
+            val accountDeferred = async { momentRepository.getCurrentAccount() }
+            val requestsDeferred = async { socialRepository.getFriendRequests() }
+            val blockedDeferred = async { socialRepository.getBlockedUsers() }
+            val roomsDeferred = async { roomMembershipRepository.getMyRooms() }
+            val unreadDeferred = async { socialRepository.getUnreadSummary() }
 
-        val feedResult = feedDeferred.await()
-        val momentsResult = momentsDeferred.await()
-        val friendsResult = friendsDeferred.await()
+            val feedResult = feedDeferred.await()
+            val momentsResult = momentsDeferred.await()
+            val friendsResult = friendsDeferred.await()
 
-        val unauthorized = listOf(feedResult, momentsResult, friendsResult).any { result ->
-            result is Result.Failure && result.exception.isUnauthorized()
-        }
-        if (unauthorized) {
-            return@coroutineScope CameraHomeDataOutput(
-                isAuthenticated = false,
-                myRooms = roomsDeferred.await().orDefaultOnAuthOrNotFound(emptyList())
+            val unauthorized = listOf(feedResult, momentsResult, friendsResult).any { result ->
+                result is Result.Failure && result.exception.isUnauthorized()
+            }
+            if (unauthorized) {
+                return@coroutineScope CameraHomeDataOutput(
+                    isAuthenticated = false,
+                    myRooms = roomsDeferred.await().orDefaultOnAuthOrNotFound(emptyList())
+                )
+            }
+
+            CameraHomeDataOutput(
+                isAuthenticated = true,
+                account = accountDeferred.await().orDefaultOnAuthOrNotFound(null),
+                feed = feedResult.getOrThrow(),
+                myMoments = momentsResult.getOrThrow(),
+                friends = friendsResult.getOrThrow(),
+                friendRequests = requestsDeferred.await().orDefaultOnAuthOrNotFound(FriendRequests()),
+                blockedUsers = blockedDeferred.await().orDefaultOnAuthOrNotFound(emptyList()),
+                myRooms = roomsDeferred.await().orDefaultOnAuthOrNotFound(emptyList()),
+                unreadSummary = unreadDeferred.await().orDefaultOnAuthOrNotFound(UnreadSummary())
             )
         }
-
-        CameraHomeDataOutput(
-            isAuthenticated = true,
-            account = accountDeferred.await().orDefaultOnAuthOrNotFound(null),
-            feed = feedResult.getOrThrow(),
-            myMoments = momentsResult.getOrThrow(),
-            friends = friendsResult.getOrThrow(),
-            friendRequests = requestsDeferred.await().orDefaultOnAuthOrNotFound(FriendRequests()),
-            blockedUsers = blockedDeferred.await().orDefaultOnAuthOrNotFound(emptyList()),
-            myRooms = roomsDeferred.await().orDefaultOnAuthOrNotFound(emptyList()),
-            unreadSummary = unreadDeferred.await().orDefaultOnAuthOrNotFound(UnreadSummary())
-        )
     }
 }
 
-class UploadMediaUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UploadMediaInput, MediaAssetOutput>(dispatcher, logger, errorMapper) {
+class UploadMediaUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: UploadMediaInput): MediaAssetOutput {
-        requireCondition(
-            params.bytes.isNotEmpty(),
-            field = "bytes",
-            code = "EMPTY_FILE",
-            message = "Uploaded media bytes must not be empty"
-        )
-        val fileName = requireNonBlank(params.fileName, field = "fileName")
-        val asset = repository.uploadMedia(
-            bytes = params.bytes,
-            fileName = fileName,
-            contentType = params.contentType?.trim()?.takeIf { it.isNotEmpty() },
-            preferredRoomId = params.preferredRoomId?.trim()?.takeIf { it.isNotEmpty() }
-        ).getOrThrow()
-        return MediaAssetOutput(asset)
-    }
+    suspend operator fun invoke(params: UploadMediaInput): Result<MediaAssetOutput> = invoke(
+        bytes = params.bytes,
+        fileName = params.fileName,
+        contentType = params.contentType,
+        preferredRoomId = params.preferredRoomId
+    )
 
     suspend operator fun invoke(
         bytes: ByteArray,
         fileName: String,
         contentType: String? = null,
         preferredRoomId: String? = null
-    ): Result<MediaAssetOutput> = invoke(
-        UploadMediaInput(
-            bytes = bytes,
-            fileName = fileName,
-            contentType = contentType,
-            preferredRoomId = preferredRoomId
+    ): Result<MediaAssetOutput> = runCatchingApp {
+        requireCondition(
+            bytes.isNotEmpty(),
+            field = "bytes",
+            code = "EMPTY_FILE",
+            message = "Uploaded media bytes must not be empty"
         )
-    )
-}
-
-class GetMediaAssetUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<MediaAssetIdInput, MediaAssetOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: MediaAssetIdInput): MediaAssetOutput {
-        val mediaAssetId = requireNonBlank(params.mediaAssetId, field = "mediaAssetId")
-        return MediaAssetOutput(repository.getMediaAsset(mediaAssetId).getOrThrow())
+        val cleanFileName = requireNonBlank(fileName, field = "fileName")
+        val asset = repository.uploadMedia(
+            bytes = bytes,
+            fileName = cleanFileName,
+            contentType = contentType?.trim()?.takeIf { it.isNotEmpty() },
+            preferredRoomId = preferredRoomId?.trim()?.takeIf { it.isNotEmpty() }
+        ).getOrThrow()
+        MediaAssetOutput(asset)
     }
-
-    suspend operator fun invoke(mediaAssetId: String): Result<MediaAssetOutput> = invoke(MediaAssetIdInput(mediaAssetId))
 }
 
-class PublishMomentUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<PublishMomentInput, MomentReceiptOutput>(dispatcher, logger, errorMapper) {
+class GetMediaAssetUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: PublishMomentInput): MomentReceiptOutput {
+    suspend operator fun invoke(params: MediaAssetIdInput): Result<MediaAssetOutput> = invoke(params.mediaAssetId)
+
+    suspend operator fun invoke(mediaAssetId: String): Result<MediaAssetOutput> = runCatchingApp {
+        val cleanMediaAssetId = requireNonBlank(mediaAssetId, field = "mediaAssetId")
+        MediaAssetOutput(repository.getMediaAsset(cleanMediaAssetId).getOrThrow())
+    }
+}
+
+class PublishMomentUseCase @Inject constructor(private val repository: MomentRepository) {
+
+    suspend operator fun invoke(params: PublishMomentInput): Result<MomentReceiptOutput> = runCatchingApp {
         val mutationId = requireNonBlank(params.clientMutationId, field = "clientMutationId")
         val mediaAssetId = requireNonBlank(params.mediaAssetId, field = "mediaAssetId")
         val (cleanRoomId, cleanRecipients) = validateDestination(
@@ -240,18 +216,13 @@ class PublishMomentUseCase(
             recipientAccountIds = cleanRecipients,
             roomId = cleanRoomId
         ).getOrThrow()
-        return MomentReceiptOutput(receipt)
+        MomentReceiptOutput(receipt)
     }
 }
 
-class AddMomentPlacementsUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AddMomentPlacementsInput, MomentReceiptOutput>(dispatcher, logger, errorMapper) {
+class AddMomentPlacementsUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: AddMomentPlacementsInput): MomentReceiptOutput {
+    suspend operator fun invoke(params: AddMomentPlacementsInput): Result<MomentReceiptOutput> = runCatchingApp {
         val momentId = requireNonBlank(params.momentId, field = "momentId")
         val mutationId = requireNonBlank(params.clientMutationId, field = "clientMutationId")
         val (cleanRoomId, cleanRecipients) = validateDestination(
@@ -266,47 +237,32 @@ class AddMomentPlacementsUseCase(
             recipientAccountIds = cleanRecipients,
             roomId = cleanRoomId
         ).getOrThrow()
-        return MomentReceiptOutput(receipt)
+        MomentReceiptOutput(receipt)
     }
 }
 
-class GetMyMomentsUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseNoInputUseCase<MomentsOutput>(dispatcher, logger, errorMapper) {
+class GetMyMomentsUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: NoInput): MomentsOutput = MomentsOutput(repository.getMyMoments().getOrThrow())
+    suspend operator fun invoke(): Result<MomentsOutput> = repository.getMyMoments().map(::MomentsOutput)
 }
 
-class GetMomentDetailUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<MomentIdInput, MomentDetailOutput>(dispatcher, logger, errorMapper) {
+class GetMomentDetailUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: MomentIdInput): MomentDetailOutput {
-        val momentId = requireNonBlank(params.momentId, field = "momentId")
-        return MomentDetailOutput(repository.getMoment(momentId).getOrThrow())
+    suspend operator fun invoke(params: MomentIdInput): Result<MomentDetailOutput> = invoke(params.momentId)
+
+    suspend operator fun invoke(momentId: String): Result<MomentDetailOutput> = runCatchingApp {
+        val cleanMomentId = requireNonBlank(momentId, field = "momentId")
+        MomentDetailOutput(repository.getMoment(cleanMomentId).getOrThrow())
     }
-
-    suspend operator fun invoke(momentId: String): Result<MomentDetailOutput> = invoke(MomentIdInput(momentId))
 }
 
-class DeleteMomentUseCase(
-    private val repository: MomentRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<MomentIdInput, NoOutput>(dispatcher, logger, errorMapper) {
+class DeleteMomentUseCase @Inject constructor(private val repository: MomentRepository) {
 
-    override suspend fun execute(params: MomentIdInput): NoOutput {
-        val momentId = requireNonBlank(params.momentId, field = "momentId")
-        repository.deleteMoment(momentId).getOrThrow()
-        return NoOutput
+    suspend operator fun invoke(params: MomentIdInput): Result<NoOutput> = invoke(params.momentId)
+
+    suspend operator fun invoke(momentId: String): Result<NoOutput> = runCatchingApp {
+        val cleanMomentId = requireNonBlank(momentId, field = "momentId")
+        repository.deleteMoment(cleanMomentId).getOrThrow()
+        NoOutput
     }
-
-    suspend operator fun invoke(momentId: String): Result<NoOutput> = invoke(MomentIdInput(momentId))
 }

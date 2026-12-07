@@ -12,7 +12,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class AuthUseCasesTest {
@@ -103,11 +102,10 @@ class AuthUseCasesTest {
 
     @Test
     fun login_success_returnsSessionInfo() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             loginResult = Result.Success(sampleSession)
         }
-        val useCase = LoginUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LoginUseCase(repository)
 
         val result = useCase("test@example.com", "password123")
 
@@ -119,9 +117,8 @@ class AuthUseCasesTest {
 
     @Test
     fun login_blankEmail_failsWithValidationError() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository()
-        val useCase = LoginUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LoginUseCase(repository)
 
         val result = useCase("   ", "password123")
 
@@ -132,9 +129,8 @@ class AuthUseCasesTest {
 
     @Test
     fun login_blankPassword_failsWithValidationError() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository()
-        val useCase = LoginUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LoginUseCase(repository)
 
         val result = useCase("test@example.com", "   ")
 
@@ -145,11 +141,10 @@ class AuthUseCasesTest {
 
     @Test
     fun login_repositoryError_propagatesFailure() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             loginResult = Result.Failure(AppException.ServerError(401, "Invalid credentials"))
         }
-        val useCase = LoginUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LoginUseCase(repository)
 
         val result = useCase("test@example.com", "wrongpass")
 
@@ -164,11 +159,10 @@ class AuthUseCasesTest {
 
     @Test
     fun register_success_returnsSessionInfo() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             registerResult = Result.Success(sampleSession)
         }
-        val useCase = RegisterUseCase(repository, dispatcher = testDispatcher)
+        val useCase = RegisterUseCase(repository)
 
         val result = useCase("newuser@example.com", "pass12345", "New User")
 
@@ -181,9 +175,8 @@ class AuthUseCasesTest {
 
     @Test
     fun register_blankName_failsWithValidationError() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository()
-        val useCase = RegisterUseCase(repository, dispatcher = testDispatcher)
+        val useCase = RegisterUseCase(repository)
 
         val result = useCase("test@example.com", "pass123", "  ")
 
@@ -198,11 +191,10 @@ class AuthUseCasesTest {
 
     @Test
     fun getMe_success_returnsAuthUser() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             getMeResult = Result.Success(sampleUser)
         }
-        val useCase = GetMeUseCase(repository, dispatcher = testDispatcher)
+        val useCase = GetMeUseCase(repository)
 
         val result = useCase()
 
@@ -212,11 +204,10 @@ class AuthUseCasesTest {
 
     @Test
     fun getMe_failure_propagatesError() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             getMeResult = Result.Failure(AppException.ServerError(401, "Unauthorized"))
         }
-        val useCase = GetMeUseCase(repository, dispatcher = testDispatcher)
+        val useCase = GetMeUseCase(repository)
 
         val result = useCase()
 
@@ -231,11 +222,10 @@ class AuthUseCasesTest {
 
     @Test
     fun logout_singleDevice_callsLogout() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             logoutResult = Result.Success(Unit)
         }
-        val useCase = LogoutUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LogoutUseCase(repository)
 
         val result = useCase(allDevices = false)
 
@@ -245,11 +235,10 @@ class AuthUseCasesTest {
 
     @Test
     fun logout_allDevices_callsLogoutAll() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             logoutAllResult = Result.Success(Unit)
         }
-        val useCase = LogoutUseCase(repository, dispatcher = testDispatcher)
+        val useCase = LogoutUseCase(repository)
 
         val result = useCase(allDevices = true)
 
@@ -263,11 +252,10 @@ class AuthUseCasesTest {
 
     @Test
     fun changePassword_success_callsRepository() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository().apply {
             changePasswordResult = Result.Success(Unit)
         }
-        val useCase = ChangePasswordUseCase(repository, dispatcher = testDispatcher)
+        val useCase = ChangePasswordUseCase(repository)
 
         val result = useCase("oldPassword", "newPassword123")
 
@@ -278,9 +266,8 @@ class AuthUseCasesTest {
 
     @Test
     fun changePassword_blankPassword_failsWithValidationError() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakeAuthRepository()
-        val useCase = ChangePasswordUseCase(repository, dispatcher = testDispatcher)
+        val useCase = ChangePasswordUseCase(repository)
 
         val result = useCase("", "newPassword123")
 

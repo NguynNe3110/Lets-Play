@@ -32,7 +32,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class AccountAuthAndSettingsUseCasesTest {
@@ -111,16 +110,15 @@ class AccountAuthAndSettingsUseCasesTest {
 
     @Test
     fun accountAuthUseCasesValidateRedactAndPropagateCancellation() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = FakeAccountAuthRepository()
 
-        val loginUseCase = AccountLoginUseCase(repo, dispatcher)
-        val registerUseCase = AccountRegisterUseCase(repo, dispatcher)
-        val googleUseCase = GoogleLoginUseCase(repo, dispatcher)
-        val logoutUseCase = AccountLogoutUseCase(repo, dispatcher)
-        val myAccountUseCase = GetMyAccountUseCase(repo, dispatcher)
-        val publicConfigUseCase = GetPublicConfigUseCase(repo, dispatcher)
-        val healthUseCase = GetSystemHealthUseCase(repo, dispatcher)
+        val loginUseCase = AccountLoginUseCase(repo)
+        val registerUseCase = AccountRegisterUseCase(repo)
+        val googleUseCase = GoogleLoginUseCase(repo)
+        val logoutUseCase = AccountLogoutUseCase(repo)
+        val myAccountUseCase = GetMyAccountUseCase(repo)
+        val publicConfigUseCase = GetPublicConfigUseCase(repo)
+        val healthUseCase = GetSystemHealthUseCase(repo)
 
         assertFalse(AccountLoginInput("a@b.com", "secret123").toString().contains("secret123"))
         assertFalse(AccountRegisterInput("Lan", "a@b.com", "secret123").toString().contains("secret123"))
@@ -156,17 +154,16 @@ class AccountAuthAndSettingsUseCasesTest {
 
     @Test
     fun appSettingsUseCasesUpdateAndComputeInitialRoute() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = FakeAppPreferencesRepository()
 
-        val getSettings = GetAppSettingsUseCase(repo, dispatcher)
-        val observeSettings = ObserveAppSettingsUseCase(repo, dispatcher)
-        val loadRoute = LoadInitialRouteUseCase(repo, dispatcher)
-        val saveFirstLaunch = SaveIsFirstLaunchAppUseCase(repo, dispatcher)
-        val saveFirstLogin = SaveIsFirstLoginUseCase(repo, dispatcher)
-        val saveDarkMode = SaveIsDarkModeUseCase(repo, dispatcher)
-        val saveLanguage = SaveAppLanguageUseCase(repo, dispatcher)
-        val clearData = ClearCurrentUserDataUseCase(repo, dispatcher)
+        val getSettings = GetAppSettingsUseCase(repo)
+        val observeSettings = ObserveAppSettingsUseCase(repo)
+        val loadRoute = LoadInitialRouteUseCase(repo)
+        val saveFirstLaunch = SaveIsFirstLaunchAppUseCase(repo)
+        val saveFirstLogin = SaveIsFirstLoginUseCase(repo)
+        val saveDarkMode = SaveIsDarkModeUseCase(repo)
+        val saveLanguage = SaveAppLanguageUseCase(repo)
+        val clearData = ClearCurrentUserDataUseCase(repo)
 
         assertEquals(InitialAppRoute.ONBOARDING, assertIs<Result.Success<LoadInitialRouteOutput>>(loadRoute()).data.route)
 

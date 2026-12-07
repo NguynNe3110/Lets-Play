@@ -3,7 +3,6 @@ package com.uzuu.letplay.domain.usecase.room
 import com.uzuu.letplay.domain.model.RoomPhase
 import com.uzuu.letplay.domain.repository.RoomProposalRepository
 import com.uzuu.letplay.domain.usecase.base.BaseInput
-import com.uzuu.letplay.domain.usecase.base.BaseUseCase
 import com.uzuu.letplay.domain.usecase.base.requireCondition
 import com.uzuu.letplay.domain.usecase.base.requireLatitude
 import com.uzuu.letplay.domain.usecase.base.requireLongitude
@@ -12,14 +11,10 @@ import com.uzuu.letplay.domain.usecase.base.requireNonBlank
 import com.uzuu.letplay.domain.usecase.base.requireNonNegative
 import com.uzuu.letplay.domain.usecase.base.requireOptionalTrimmedMax
 import com.uzuu.letplay.domain.usecase.base.requireRange
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.extension.getOrThrow
-import com.uzuu.letplay.shared.logging.AppLogger
-import com.uzuu.letplay.shared.logging.NoOpLogger
+import com.uzuu.letplay.shared.extension.runCatchingApp
 import com.uzuu.letplay.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 private const val MAX_PROPOSAL_TITLE_LENGTH = 120
 private const val MAX_PROPOSAL_DESC_LENGTH = 500
@@ -82,35 +77,18 @@ private fun validateProposalFields(
     return Triple(cleanTitle, cleanDescription, cleanLocation)
 }
 
-class CreateProposalUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<CreateProposalInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class CreateProposalUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: CreateProposalInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val (title, description, location) = validateProposalFields(
-            title = params.title,
-            description = params.description,
-            location = params.location,
-            estimatedCostPerPerson = params.estimatedCostPerPerson,
-            latitude = params.latitude,
-            longitude = params.longitude
-        )
-        val room = repository.createProposal(
-            roomId = roomId,
-            title = title,
-            description = description,
-            scheduledTime = params.scheduledTime?.trim()?.takeIf { it.isNotEmpty() },
-            location = location,
-            estimatedCostPerPerson = params.estimatedCostPerPerson,
-            latitude = params.latitude,
-            longitude = params.longitude
-        ).getOrThrow()
-        return RoomOutput(room)
-    }
+    suspend operator fun invoke(params: CreateProposalInput): Result<RoomOutput> = invoke(
+        roomId = params.roomId,
+        title = params.title,
+        description = params.description,
+        scheduledTime = params.scheduledTime,
+        location = params.location,
+        estimatedCostPerPerson = params.estimatedCostPerPerson,
+        latitude = params.latitude,
+        longitude = params.longitude
+    )
 
     suspend operator fun invoke(
         roomId: String,
@@ -121,31 +99,36 @@ class CreateProposalUseCase(
         estimatedCostPerPerson: Long? = null,
         latitude: Double? = null,
         longitude: Double? = null
-    ): Result<RoomOutput> = invoke(
-        CreateProposalInput(
-            roomId = roomId,
+    ): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val (cleanTitle, cleanDescription, cleanLocation) = validateProposalFields(
             title = title,
             description = description,
-            scheduledTime = scheduledTime,
             location = location,
             estimatedCostPerPerson = estimatedCostPerPerson,
             latitude = latitude,
             longitude = longitude
         )
-    )
+        val room = repository.createProposal(
+            roomId = cleanRoomId,
+            title = cleanTitle,
+            description = cleanDescription,
+            scheduledTime = scheduledTime?.trim()?.takeIf { it.isNotEmpty() },
+            location = cleanLocation,
+            estimatedCostPerPerson = estimatedCostPerPerson,
+            latitude = latitude,
+            longitude = longitude
+        ).getOrThrow()
+        RoomOutput(room)
+    }
 }
 
-class UpdateProposalUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateProposalInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class UpdateProposalUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: UpdateProposalInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        val (title, description, location) = validateProposalFields(
+    suspend operator fun invoke(params: UpdateProposalInput): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(params.roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(params.proposalId, field = "proposalId")
+        val (cleanTitle, cleanDescription, cleanLocation) = validateProposalFields(
             title = params.title,
             description = params.description,
             location = params.location,
@@ -154,173 +137,145 @@ class UpdateProposalUseCase(
             longitude = params.longitude
         )
         val room = repository.updateProposal(
-            roomId = roomId,
-            proposalId = proposalId,
-            title = title,
-            description = description,
+            roomId = cleanRoomId,
+            proposalId = cleanProposalId,
+            title = cleanTitle,
+            description = cleanDescription,
             scheduledTime = params.scheduledTime?.trim()?.takeIf { it.isNotEmpty() },
-            location = location,
+            location = cleanLocation,
             estimatedCostPerPerson = params.estimatedCostPerPerson,
             latitude = params.latitude,
             longitude = params.longitude
         ).getOrThrow()
-        return RoomOutput(room)
+        RoomOutput(room)
     }
 }
 
-class DeleteProposalUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<ProposalIdInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class DeleteProposalUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: ProposalIdInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        return RoomOutput(repository.deleteProposal(roomId = roomId, proposalId = proposalId).getOrThrow())
+    suspend operator fun invoke(params: ProposalIdInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, proposalId = params.proposalId)
+
+    suspend operator fun invoke(roomId: String, proposalId: String): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(proposalId, field = "proposalId")
+        RoomOutput(repository.deleteProposal(roomId = cleanRoomId, proposalId = cleanProposalId).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, proposalId: String): Result<RoomOutput> =
-        invoke(ProposalIdInput(roomId = roomId, proposalId = proposalId))
 }
 
-class SetMyProposalVoteUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<SetMyProposalVoteInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class SetMyProposalVoteUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: SetMyProposalVoteInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        requireRange(params.value, range = 0..2, field = "value", code = "INVALID_VOTE_VALUE")
-        return RoomOutput(
-            repository.setMyProposalVote(roomId = roomId, proposalId = proposalId, value = params.value).getOrThrow()
+    suspend operator fun invoke(params: SetMyProposalVoteInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, proposalId = params.proposalId, value = params.value)
+
+    suspend operator fun invoke(roomId: String, proposalId: String, value: Int): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(proposalId, field = "proposalId")
+        requireRange(value, range = 0..2, field = "value", code = "INVALID_VOTE_VALUE")
+        RoomOutput(
+            repository.setMyProposalVote(roomId = cleanRoomId, proposalId = cleanProposalId, value = value).getOrThrow()
         )
     }
-
-    suspend operator fun invoke(roomId: String, proposalId: String, value: Int): Result<RoomOutput> =
-        invoke(SetMyProposalVoteInput(roomId = roomId, proposalId = proposalId, value = value))
 }
 
-class ToggleProposalVoteUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<ProposalIdInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class ToggleProposalVoteUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: ProposalIdInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        return RoomOutput(repository.toggleProposalVote(roomId = roomId, proposalId = proposalId).getOrThrow())
+    suspend operator fun invoke(params: ProposalIdInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, proposalId = params.proposalId)
+
+    suspend operator fun invoke(roomId: String, proposalId: String): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(proposalId, field = "proposalId")
+        RoomOutput(repository.toggleProposalVote(roomId = cleanRoomId, proposalId = cleanProposalId).getOrThrow())
     }
-
-    suspend operator fun invoke(roomId: String, proposalId: String): Result<RoomOutput> =
-        invoke(ProposalIdInput(roomId = roomId, proposalId = proposalId))
 }
 
-class AddProposalCommentUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<AddProposalCommentInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class AddProposalCommentUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: AddProposalCommentInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        val content = requireMaxLength(
-            requireNonBlank(params.content, field = "content"),
+    suspend operator fun invoke(params: AddProposalCommentInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, proposalId = params.proposalId, content = params.content)
+
+    suspend operator fun invoke(roomId: String, proposalId: String, content: String): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(proposalId, field = "proposalId")
+        val cleanContent = requireMaxLength(
+            requireNonBlank(content, field = "content"),
             max = MAX_COMMENT_LENGTH,
             field = "content"
         )
-        return RoomOutput(
-            repository.addProposalComment(roomId = roomId, proposalId = proposalId, content = content).getOrThrow()
+        RoomOutput(
+            repository.addProposalComment(roomId = cleanRoomId, proposalId = cleanProposalId, content = cleanContent).getOrThrow()
         )
     }
-
-    suspend operator fun invoke(roomId: String, proposalId: String, content: String): Result<RoomOutput> =
-        invoke(AddProposalCommentInput(roomId = roomId, proposalId = proposalId, content = content))
 }
 
-class ChangeRoomPhaseUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<ChangeRoomPhaseInput, RoomOutput>(dispatcher, logger, errorMapper) {
+class ChangeRoomPhaseUseCase @Inject constructor(private val repository: RoomProposalRepository) {
 
-    override suspend fun execute(params: ChangeRoomPhaseInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
+    suspend operator fun invoke(params: ChangeRoomPhaseInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, phase = params.phase, selectedProposalId = params.selectedProposalId)
+
+    suspend operator fun invoke(roomId: String, phase: RoomPhase, selectedProposalId: String? = null): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
         requireCondition(
-            params.phase != RoomPhase.UNKNOWN,
+            phase != RoomPhase.UNKNOWN,
             field = "phase",
             code = "INVALID_PHASE",
             message = "Room phase must not be UNKNOWN"
         )
-        val normalizedPhase = params.phase.normalizedForChange()
-        val selectedProposalId = params.selectedProposalId?.trim()?.takeIf { it.isNotEmpty() }
-        return RoomOutput(
-            repository.changeRoomPhase(roomId = roomId, phase = normalizedPhase, selectedProposalId = selectedProposalId).getOrThrow()
-        )
-    }
-
-    suspend operator fun invoke(roomId: String, phase: RoomPhase, selectedProposalId: String? = null): Result<RoomOutput> =
-        invoke(ChangeRoomPhaseInput(roomId = roomId, phase = phase, selectedProposalId = selectedProposalId))
-}
-
-class UpdateItineraryUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateItineraryInput, RoomOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: UpdateItineraryInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val ids = params.selectedProposalIds.map { it.trim() }.filter { it.isNotEmpty() }
-        return RoomOutput(repository.updateItinerary(roomId = roomId, selectedProposalIds = ids).getOrThrow())
-    }
-
-    suspend operator fun invoke(roomId: String, selectedProposalIds: List<String>): Result<RoomOutput> =
-        invoke(UpdateItineraryInput(roomId = roomId, selectedProposalIds = selectedProposalIds))
-}
-
-class UpdateProposalCompletionUseCase(
-    private val repository: RoomProposalRepository,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    logger: AppLogger = NoOpLogger,
-    errorMapper: ErrorMapper = DefaultErrorMapper
-) : BaseUseCase<UpdateProposalCompletionInput, RoomOutput>(dispatcher, logger, errorMapper) {
-
-    override suspend fun execute(params: UpdateProposalCompletionInput): RoomOutput {
-        val roomId = requireNonBlank(params.roomId, field = "roomId")
-        val proposalId = requireNonBlank(params.proposalId, field = "proposalId")
-        requireCondition(
-            params.completed != null || params.skipped != null,
-            field = "completion",
-            code = "MISSING_COMPLETION_FLAG",
-            message = "Either completed or skipped must be provided"
-        )
-        return RoomOutput(
-            repository.updateProposalCompletion(
-                roomId = roomId,
-                proposalId = proposalId,
-                completed = params.completed,
-                skipped = params.skipped
+        val normalizedPhase = phase.normalizedForChange()
+        val cleanSelectedProposalId = selectedProposalId?.trim()?.takeIf { it.isNotEmpty() }
+        RoomOutput(
+            repository.changeRoomPhase(
+                roomId = cleanRoomId,
+                phase = normalizedPhase,
+                selectedProposalId = cleanSelectedProposalId
             ).getOrThrow()
         )
     }
+}
+
+class UpdateItineraryUseCase @Inject constructor(private val repository: RoomProposalRepository) {
+
+    suspend operator fun invoke(params: UpdateItineraryInput): Result<RoomOutput> =
+        invoke(roomId = params.roomId, selectedProposalIds = params.selectedProposalIds)
+
+    suspend operator fun invoke(roomId: String, selectedProposalIds: List<String>): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val ids = selectedProposalIds.map { it.trim() }.filter { it.isNotEmpty() }
+        RoomOutput(repository.updateItinerary(roomId = cleanRoomId, selectedProposalIds = ids).getOrThrow())
+    }
+}
+
+class UpdateProposalCompletionUseCase @Inject constructor(private val repository: RoomProposalRepository) {
+
+    suspend operator fun invoke(params: UpdateProposalCompletionInput): Result<RoomOutput> = invoke(
+        roomId = params.roomId,
+        proposalId = params.proposalId,
+        completed = params.completed,
+        skipped = params.skipped
+    )
 
     suspend operator fun invoke(
         roomId: String,
         proposalId: String,
         completed: Boolean? = null,
         skipped: Boolean? = null
-    ): Result<RoomOutput> = invoke(
-        UpdateProposalCompletionInput(roomId = roomId, proposalId = proposalId, completed = completed, skipped = skipped)
-    )
+    ): Result<RoomOutput> = runCatchingApp {
+        val cleanRoomId = requireNonBlank(roomId, field = "roomId")
+        val cleanProposalId = requireNonBlank(proposalId, field = "proposalId")
+        requireCondition(
+            completed != null || skipped != null,
+            field = "completion",
+            code = "MISSING_COMPLETION_FLAG",
+            message = "Either completed or skipped must be provided"
+        )
+        RoomOutput(
+            repository.updateProposalCompletion(
+                roomId = cleanRoomId,
+                proposalId = cleanProposalId,
+                completed = completed,
+                skipped = skipped
+            ).getOrThrow()
+        )
+    }
 }

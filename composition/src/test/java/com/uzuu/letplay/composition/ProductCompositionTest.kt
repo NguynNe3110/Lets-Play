@@ -4,15 +4,13 @@ import com.google.gson.Gson
 import com.uzuu.letplay.composition.product.PracticeRetrofit
 import com.uzuu.letplay.composition.product.ProductNetworkModule
 import com.uzuu.letplay.composition.repository.ProductRepositoryModule
-import com.uzuu.letplay.composition.usecase.ProductUseCaseModule
-import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
-import com.uzuu.letplay.data.api.practice.PracticeProductApi
-import com.uzuu.letplay.data.repository.ProductRepositoryImpl
 import com.uzuu.letplay.domain.repository.ProductRepository
-import com.uzuu.letplay.shared.dispatcher.DefaultDispatcherProvider
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
+import com.uzuu.letplay.domain.usecase.GetCategoriesUseCase
+import com.uzuu.letplay.domain.usecase.GetProductDetailUseCase
+import com.uzuu.letplay.domain.usecase.GetProductsUseCase
 import com.uzuu.letplay.shared.logging.NoOpLogger
 import dagger.Module
+import javax.inject.Inject
 import javax.inject.Qualifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,9 +24,7 @@ class ProductCompositionTest {
 
     private val gson = Gson()
     private val httpClient = OkHttpClient()
-    private val dispatchers = DefaultDispatcherProvider()
     private val logger = NoOpLogger
-    private val errorMapper = DefaultErrorMapper
 
     @Test
     fun testModuleAndQualifierAnnotations() {
@@ -90,20 +86,26 @@ class ProductCompositionTest {
     }
 
     @Test
-    fun testProvideProductUseCases() {
+    fun testProductUseCasesSupportConstructorInjection() {
         val retrofit = ProductNetworkModule.providePracticeRetrofit(httpClient, gson)
         val api = ProductNetworkModule.providePracticeProductApi(retrofit)
         val practiceErrorMapper = ProductNetworkModule.providePracticeDataErrorMapper(gson)
         val repoImpl = ProductRepositoryModule.provideProductRepositoryImpl(api, practiceErrorMapper, logger)
         val repo: ProductRepository = ProductRepositoryModule.provideProductRepository(repoImpl)
 
-        val getProductsUseCase = ProductUseCaseModule.provideGetProductsUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(getProductsUseCase)
+        listOf(
+            GetProductsUseCase::class.java,
+            GetProductDetailUseCase::class.java,
+            GetCategoriesUseCase::class.java
+        ).forEach { useCaseClass ->
+            assertTrue(
+                useCaseClass.constructors.any { it.isAnnotationPresent(Inject::class.java) },
+                "${useCaseClass.simpleName} must have an @Inject constructor"
+            )
+        }
 
-        val getProductDetailUseCase = ProductUseCaseModule.provideGetProductDetailUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(getProductDetailUseCase)
-
-        val getCategoriesUseCase = ProductUseCaseModule.provideGetCategoriesUseCase(repo, dispatchers, logger, errorMapper)
-        assertNotNull(getCategoriesUseCase)
+        assertNotNull(GetProductsUseCase(repo))
+        assertNotNull(GetProductDetailUseCase(repo))
+        assertNotNull(GetCategoriesUseCase(repo))
     }
 }

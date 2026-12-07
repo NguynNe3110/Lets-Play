@@ -58,7 +58,7 @@ class UsersViewModelTest {
     }
 
     private fun createModel() = UsersViewModel(
-        GetUsersUseCase(repository, dispatcher),
+        GetUsersUseCase(repository),
         DefaultErrorMapper
     ).also { store.retainForCleanup("users", it) }
 

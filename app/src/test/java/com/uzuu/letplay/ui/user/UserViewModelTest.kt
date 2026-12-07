@@ -8,8 +8,6 @@ import com.uzuu.letplay.domain.usecase.GetUsersUseCase
 import com.uzuu.letplay.domain.usecase.base.PageResult
 import com.uzuu.letplay.resources.R
 import com.uzuu.letplay.shared.error.AppException
-import com.uzuu.letplay.shared.error.DefaultErrorMapper
-import com.uzuu.letplay.shared.logging.NoOpLogger
 import com.uzuu.letplay.shared.result.Result
 import com.uzuu.letplay.testing.retainForCleanup
 import com.uzuu.letplay.ui.base.BaseViewModel
@@ -50,7 +48,7 @@ class UserViewModelTest {
     }
 
     private fun createModel(): UserViewModel {
-        val useCase = GetUsersUseCase(repository, dispatcher, NoOpLogger, DefaultErrorMapper)
+        val useCase = GetUsersUseCase(repository)
         return UserViewModel(useCase).also { store.retainForCleanup("userModel", it) }
     }
 
