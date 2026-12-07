@@ -693,4 +693,25 @@
     <string name="settings_no_incoming_requests">Chưa có lời mời mới.</string>
     <string name="settings_privacy_callout">Hủy kết bạn thu hồi phần chia sẻ cá nhân cũ. Ảnh nhóm xét quyền phòng riêng. Chặn còn ẩn nội dung hai chiều trong album chung; không xóa dữ liệu của người thứ ba.</string>
     <string name="settings_logout_warning">Phiên đăng nhập hiện tại trên thiết bị sẽ được xóa.</string>
+    <!-- Kotlin entry flow migration -->
+    <string name="onboarding_save_failed">Chưa thể lưu lựa chọn. Bạn thử lại nhé.</string>
+    <string name="onboarding_example_label">Một chiếc kèo mẫu</string>
+    <string name="onboarding_example_title">Tối nay,\nđi đâu?</string>
+    <string name="onboarding_example_code">KEO123</string>
+    <string name="onboarding_example_choose">Cả nhóm cùng chọn</string>
+    <string name="onboarding_example_time">Một giờ hẹn, cả hội có mặt.</string>
+    <string name="onboarding_example_split">Chia tiền rõ ràng, vui trọn vẹn.</string>
+    <string name="onboarding_example_album">Album tháng này</string>
+    <string name="onboarding_example_memories">Những ngày có nhau, luôn ở đây.</string>
+    <string name="auth_error_credentials">Email hoặc mật khẩu chưa đúng. Bạn thử lại nhé.</string>
+    <string name="auth_error_email_exists">Email này đã được đăng ký. Hãy chuyển sang đăng nhập.</string>
+    <string name="auth_error_name">Tên hiển thị cần từ 1 đến 60 ký tự.</string>
+    <string name="auth_error_login_password">Bạn kiểm tra lại mật khẩu nhé.</string>
+    <string name="auth_error_generic">Chưa thể đăng nhập. Bạn thử lại nhé.</string>
+    <string name="nav_timeline">Thời gian</string>
+    <string name="feature_migration_pending">Màn hình này đang được chuyển từ Flutter.</string>
+    <string name="settings_sign_in">Đăng nhập tài khoản</string>
+    <string name="settings_sign_out_done">Đã đăng xuất trên thiết bị này.</string>
+    <string name="settings_sign_out_offline">Đã đăng xuất trên thiết bị này. Chưa liên lạc được với máy chủ.</string>
+    <string name="settings_account_unavailable">Chưa tải được tài khoản. Bạn thử lại nhé.</string>
 </resources>

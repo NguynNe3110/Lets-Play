@@ -11,6 +11,8 @@ sealed interface AppRoute {
     data object Messages : AppRoute
     data class RoomDetail(val roomId: String) : AppRoute
 
+    data object AccountLogin : AppRoute
+
     // Sample / legacy destinations (preserved for baseline tests)
     data object Todo : AppRoute
     data object Users : AppRoute

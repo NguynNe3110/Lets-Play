@@ -20,6 +20,7 @@ Hướng dẫn cho AI làm việc trong repository này. Áp dụng cho toàn re
 | [gradle/libs.versions.toml](gradle/libs.versions.toml), [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) | Phiên bản toolchain/dependency được khai báo |
 | [docs/LetsPlay-Spec/UNIFIED-SPEC.md](docs/LetsPlay-Spec/UNIFIED-SPEC.md) | Điểm đọc chính về nghiệp vụ mục tiêu, nguồn xác nhận và khoảng trống tích hợp |
 | [docs/API_DOCS.md](docs/API_DOCS.md) | Contract Kèo được mang sang; chưa chứng minh backend runtime hoặc client Kotlin đã tích hợp |
+| [docs/architecture.md](docs/architecture.md) | Sáu module, dependency graph, ranh giới DI giữa composition và app |
 | [docs/SUPABASE.md](docs/SUPABASE.md) | Adapter/fake Supabase hiện có và giới hạn tích hợp |
 | `docs/prototype-recovered/`, `docs/plans/`, `docs/todo/` | Snapshot giao diện và yêu cầu mang từ Flutter; không dùng làm bằng chứng hiện trạng Kotlin |
 | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Các lệnh kiểm tra được CI khai báo; không chứng minh lần chạy gần nhất đã pass |
@@ -36,7 +37,8 @@ Về nghiệp vụ, đọc thứ tự ưu tiên và nguồn xác nhận trong `U
 
 | Package/thư mục | Vai trò trong base |
 | --- | --- |
-| `app/src/main/java/com/uzuu/letplay/` | Compose UI, ViewModel, navigation, Hilt DI, config và Android session adapter |
+| `app/src/main/java/com/uzuu/letplay/` | Compose UI, ViewModel, navigation, config runtime, Android session adapter và bindings cấp app |
+| `composition/src/main/java/com/uzuu/letplay/composition/` | Android library chuyên Hilt wiring network/repository/usecase, qualifiers và config contract |
 | `app/src/main/java/com/uzuu/letplay/ui/base/` | `BaseViewModel`, `BaseScreen`, `ScreenUiController`, loading và UI effects |
 | `app/src/main/java/com/uzuu/letplay/navigation/` | `AppRoute`, `AppNavigator`, `AppNavHost` trên Navigation Compose |
 | `domain/src/main/java/com/uzuu/letplay/domain/` | Module Kotlin/JVM: model, rules, repository/session contracts, use case |
@@ -47,10 +49,10 @@ Về nghiệp vụ, đọc thứ tự ưu tiên và nguồn xác nhận trong `U
 | `*/src/test/` | Unit test hiện có của từng module |
 | `build-logic/` | Included Gradle build chứa quality tooling và architecture/plugin tests; không phải module runtime |
 
-Bằng chứng: Gradle từng module, [BaseViewModel](app/src/main/java/com/uzuu/letplay/ui/base/BaseViewModel.kt), [BaseScreen](app/src/main/java/com/uzuu/letplay/ui/base/BaseScreen.kt), [BaseUseCase](domain/src/main/java/com/uzuu/letplay/domain/usecase/base/BaseUseCase.kt) và [DataModule](app/src/main/java/com/uzuu/letplay/di/DataModule.kt).
+Repo có **sáu module app/composition/domain/data/shared/resources**. Bằng chứng: [settings.gradle.kts](settings.gradle.kts), Gradle từng module, [NetworkModule](composition/src/main/java/com/uzuu/letplay/composition/network/NetworkModule.kt), [AppModule](app/src/main/java/com/uzuu/letplay/di/AppModule.kt), [BaseViewModel](app/src/main/java/com/uzuu/letplay/ui/base/BaseViewModel.kt), [BaseScreen](app/src/main/java/com/uzuu/letplay/ui/base/BaseScreen.kt) và [BaseUseCase](domain/src/main/java/com/uzuu/letplay/domain/usecase/base/BaseUseCase.kt).
 
-- UI dùng Compose/Material 3, ViewModel và StateFlow; navigation dùng Navigation Compose; Hilt/kapt được cấu hình ở `app`; REST dùng Retrofit/OkHttp và Gson.
-- Giữ ranh giới của `build-logic/.../VerifyModuleBoundaries.kt`: `app → domain/data/shared/resources`; `data → domain/shared`; `domain → shared`; `shared` và `resources` không phụ thuộc module khác. `domain/data/shared` hiện là JVM, giữ Android/Hilt wiring ở app/di và UI resource ở resources/app. Konsist kiểm tra imports cùng graph, chỉ cho app/di (kể cả DI tests) dùng data/network; presentation không phụ thuộc app/di.
+- UI dùng Compose/Material 3, ViewModel và StateFlow; navigation dùng Navigation Compose; Hilt/kapt được cấu hình ở `app` và `composition`; REST dùng Retrofit/OkHttp và Gson.
+- Giữ ranh giới của `build-logic/.../VerifyModuleBoundaries.kt`: `app → composition/domain/shared/resources`; `composition → data/domain/shared`; `data → domain/shared`; `domain → shared`; `shared` và `resources` không phụ thuộc module khác. `domain/data/shared` là JVM, không import Android/Hilt theo source rules hiện có. Composition sở hữu wiring network/repository/usecase; app/di giữ config runtime, dispatcher/logger/scope, session Android và entry points. App không import data/network SDK, kể cả DI tests; production presentation không import app/di hoặc composition. Xem [kiến trúc và DI](docs/architecture.md).
 - Main shell có các tab Camera/Rooms/Memories/Messages nhưng vẫn là placeholder. Todo/Users/Products/Auth mẫu và domain rules không chứng minh đã tích hợp room/friend/album/chat Kèo. Đọc nơi gọi thật trước khi kết luận.
 - Không xem mọi công nghệ được liệt kê trong README là tính năng đang hoạt động. Xác minh nơi gọi và cấu hình runtime khi task chạm đến chúng.
 
@@ -66,7 +68,7 @@ Checkout hiện không có thư mục `skills/` hoặc bộ agent-bootstrap tron
 | Review thay đổi | Đối chiếu correctness, security, performance, lifecycle/concurrency, convention và reuse trong phạm vi diff |
 
 - Đọc skill trước khi áp dụng, giải quyết đường dẫn script/reference từ thư mục chứa chính skill đó.
-- Nếu dùng tài liệu mẫu bên ngoài, thay placeholder và đối chiếu app/domain/data/shared/resources thực tế; không chép tên tầng, lệnh hoặc ngưỡng chưa tồn tại.
+- Nếu dùng tài liệu mẫu bên ngoài, thay placeholder và đối chiếu app/composition/domain/data/shared/resources thực tế; không chép tên tầng, lệnh hoặc ngưỡng chưa tồn tại.
 - Không tự tạo state directory, agent profile, hook, CI hay cài tool chỉ vì mẫu có nhắc tới. Dùng quy trình trực tiếp trong phiên nếu chưa có hạ tầng tương ứng.
 - Với UI, giữ Kotlin/Compose, component, token và thiết kế được người dùng chỉ định. Không tự thay design system hoặc stack.
 
@@ -82,13 +84,13 @@ Quy tắc personal skill trên áp dụng khi skill đó được cài trong mô
 - Giữ business logic và gọi repository theo use case hiện có. Không gọi Retrofit/OkHttp hoặc ánh xạ DTO REST trong Composable.
 - API/model/mapper ở data; entity/hợp đồng/use case ở domain; tương tác và state giao diện ở app. Đối chiếu cấu trúc feature tương tự trước khi thêm file.
 - Tìm component trong `app/.../ui/`, theme trong `resources/.../resources/theme/`, drawable và chuỗi trong `resources/src/main/res/` hoặc `app/src/main/res/`. Kiểm tra usages trước khi đổi thành phần chung; dùng string resource cho nội dung UI và cập nhật bản dịch liên quan.
-- Giữ Hilt providers/qualifiers ở `app/.../di/`; use case/repository contract của JVM module không cần phụ thuộc Hilt. Sửa nguồn rồi dùng Gradle để sinh/kiểm tra output kapt, BuildConfig và R; không sửa file trong `build/`.
+- Đặt Hilt providers/qualifiers cho network/repository/usecase ở `composition/.../composition/`; `app/.../di/` chỉ giữ bindings cấp ứng dụng, config runtime và Android adapter thuộc app. Không import app từ composition; core JVM domain/data/shared giữ độc lập Hilt theo source rules hiện có. Sửa nguồn rồi dùng Gradle để sinh/kiểm tra output kapt, BuildConfig và R; không sửa file trong `build/`.
 - Giữ navigation qua `AppRoute`/`AppNavigator`/`AppNavHost`; đối chiếu các route hiện có và kiểm tra back stack, session gating khi thay luồng.
 - Theo lint của repo; giữ quy ước import, tên file và tổ chức test của phần code đang sửa. Không thêm một bộ convention khác từ dự án mẫu.
 - Compose phải giữ side effect trong cơ chế lifecycle phù hợp, collect Flow theo lifecycle và giải phóng subscription/camera/tài nguyên khi owner kết thúc. Kiểm tra đổi tab, rotation và nền/foreground theo yêu cầu; không mặc định giữ nháp chỉ vì có ViewModel.
 - Bảo toàn `CancellationException`; không biến cancellation thành lỗi nghiệp vụ hoặc retry. Giữ dispatcher có thể inject cho logic cần test. Không tạo scope sống ngoài owner khi chưa có nhu cầu rõ ràng.
 - Retry thao tác ghi tiền/ảnh/vote phải dựa trên contract idempotency/revision hoặc xác nhận rõ; không bật replay mutation chỉ vì lỗi mạng. Tái sử dụng `shared` retry/Flow utilities khi đúng ngữ nghĩa.
-- Tách ba cơ chế: auth Practice API hiện được nối qua `AuthModule`; session abstraction/adapter `SessionManager` và `DataStoreSessionManager`; contract account/guest Kèo trong API docs. Không coi chúng là cùng hệ thống hoặc dùng Practice token cho Kèo. Kiểm tra nơi gọi, token storage, logout/refresh race và credential theo từng backend trước khi sửa.
+- Tách ba cơ chế: auth Practice API được wiring qua `composition/auth/AuthNetworkModule` và `composition/repository/AuthRepositoryModule`; session abstraction/adapter `SessionManager` và `DataStoreSessionManager`; contract account/guest Kèo trong API docs. Không coi chúng là cùng hệ thống hoặc dùng Practice token cho Kèo. Kiểm tra nơi gọi, token storage, logout/refresh race và credential theo từng backend trước khi sửa.
 - Supabase hiện có adapter/fake trong data; không tự thay auth Kèo bằng Supabase JWT, hoặc coi fake/test là tích hợp cloud đã xong.
 - Không ghi token, mật khẩu, credential hoặc dữ liệu cá nhân thật vào log, fixture và tài liệu. Kiểm tra logger của base khi thêm Input/Output chứa dữ liệu nhạy cảm.
 - Mock/fake để ở test hoặc luồng demo được xác định rõ. Không thêm dữ liệu giả vào production để che lỗi API hoặc làm như tính năng đã hoàn tất.
@@ -129,12 +131,13 @@ Lệnh bên dưới đối chiếu `README.md`, Gradle và CI; chạy từ gốc
 | Kiểm tra / áp format Kotlin và Gradle | Gốc repo | `.\gradlew.bat spotlessCheck` / `.\gradlew.bat spotlessApply` |
 | Phân tích tĩnh Kotlin | Gốc repo | `.\gradlew.bat detektCheck` |
 | Kiến trúc source và dependency graph | Gốc repo | `.\gradlew.bat architectureCheck` |
-| Toàn bộ unit test JVM và app debug | Gốc repo | `.\gradlew.bat unitTest` |
-| Android lint hai app debug flavor và resources | Gốc repo | `.\gradlew.bat lintCheck` |
+| Toàn bộ unit test JVM, composition và app debug | Gốc repo | `.\gradlew.bat unitTest` |
+| Android lint hai app debug flavor, composition và resources | Gốc repo | `.\gradlew.bat lintCheck` |
 | Build hai APK debug | Gốc repo | `.\gradlew.bat assembleCheck` |
 | TestKit và strict plugin validation | Gốc repo | `.\gradlew.bat buildLogicCheck` |
 | Kiểm tra dependency module | Gốc repo | `.\gradlew.bat verifyModuleBoundaries` |
 | Unit test các module JVM | Gốc repo | `.\gradlew.bat :domain:test :data:test :shared:test` |
+| Unit test composition debug | Gốc repo | `.\gradlew.bat :composition:testDebugUnitTest` |
 | Unit test app theo flavor | Gốc repo | `.\gradlew.bat :app:testDevDebugUnitTest :app:testProdDebugUnitTest` |
 | Build devDebug | Gốc repo | `.\gradlew.bat :app:assembleDevDebug` |
 | Build hai debug variant | Gốc repo | `.\gradlew.bat :app:assembleDevDebug :app:assembleProdDebug` |

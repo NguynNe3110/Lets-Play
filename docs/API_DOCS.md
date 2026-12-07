@@ -2,7 +2,7 @@
 
 Tài liệu được mang từ project nguồn, mô tả **88 endpoints** của **Let's Play Backend** (Spring Boot, Java 17, PostgreSQL). Bản nguồn ghi rằng nội dung được tổng hợp từ source backend; checkout Kotlin này không chứa source backend để xác minh nhận định đó. Giữ các endpoint/schema bên dưới làm contract tham chiếu, chưa coi là bằng chứng backend runtime hoặc client Kotlin đã tích hợp. Ngày/commit backend tương ứng: **[cần xác nhận]**.
 
-> **Đối chiếu tại base Kotlin — 2026-12-07:** Đọc [đặc tả thống nhất](LetsPlay-Spec/UNIFIED-SPEC.md) cho nghiệp vụ đã chốt và nguồn xác nhận. Auth hiện nối trong app là Practice API qua `AuthModule`, không phải auth Kèo. Khác biệt contract/nghiệp vụ cần được ghi nhận riêng, không tự sửa endpoint hoặc yêu cầu để làm chúng khớp.
+> **Đối chiếu tại base Kotlin — 2026-12-07:** Đọc [đặc tả thống nhất](LetsPlay-Spec/UNIFIED-SPEC.md) cho nghiệp vụ đã chốt và nguồn xác nhận. Auth mẫu là Practice API, được wiring qua `AuthNetworkModule`/`AuthRepositoryModule` trong `composition`, không phải auth Kèo; xem [kiến trúc và DI](architecture.md). Khác biệt contract/nghiệp vụ cần được ghi nhận riêng, không tự sửa endpoint hoặc yêu cầu để làm chúng khớp.
 
 | Điểm cần xác nhận | Mô tả trong tài liệu này | Nghiệp vụ/giới hạn cần đối chiếu |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 # Contributing
 
-Contributions to LetsPlay should follow the [migration plan](docs/migration/README.md) and confirmed product rules.
-Keep changes focused and distinguish implemented Kotlin behavior from React Native reference documents.
+Contributions to LetsPlay should follow the [migration requirements](docs/requirements/2026-12-07-flutter-to-kotlin-migration.md) and confirmed product rules.
+Keep changes focused and distinguish implemented Kotlin behavior from Flutter/React Native reference documents.
 
 ## Before starting
 
@@ -16,17 +16,19 @@ Use JDK 21 and Android SDK 34 as described in [getting started](README.md#gettin
 
 ```bash
 git switch -c fix/describe-the-change
-./gradlew verifyModuleBoundaries :app:assembleDebug
+./gradlew verifyModuleBoundaries :app:assembleDevDebug
 ```
 
 On Windows, replace `./gradlew` with `.\gradlew.bat`.
 
 ## Architecture expectations
 
-- Keep the five existing modules organized by layer.
+- Keep the six modules: app, composition, domain, data, shared and resources.
 - Put domain models, business rules, and repository contracts in `domain`.
 - Put implementations and technical data mapping in `data`.
-- Keep Android presentation, navigation, and Hilt provider wiring in `app`.
+- Keep Android presentation, navigation, runtime configuration and app-owned session bindings in `app`.
+- Put Hilt network/repository/use-case providers and qualifiers in `composition`; it must not depend on app.
+- App production and test sources must not import data implementations or network SDKs. Production UI must not import composition or app/di.
 - Preserve cancellation. Do not map `CancellationException` into an application failure.
 - Make operation replay explicit. A failed network request does not automatically make a write safe to retry.
 - Preserve the repository's observable source-of-truth contract when adding persistence or network writes.
@@ -44,22 +46,15 @@ Run the checks relevant to your change. For application or architecture changes,
 Add a regression test for a behavior fix when it protects a meaningful failure case.
 Include device testing results when changing interactions that need a real Android environment.
 Existing lint warnings are documented in [testing](docs/testing.md); avoid introducing unrelated warnings.
-Quality tooling lives in `build-logic/`; keep its five-module dependency policy aligned with the source architecture checks. Formatting adoption covers Kotlin and Gradle sources, including tests and build logic. Do not add a baseline or disable a gate to hide a violation.
+Quality tooling lives in `build-logic/`; keep its six-module dependency policy aligned with the source architecture checks. Formatting adoption covers Kotlin and Gradle sources, including tests and build logic. Do not add a baseline or disable a gate to hide a violation.
 
 ## Documentation and diagrams
 
 Keep [README.md](README.md) and [README.vi.md](README.vi.md) consistent when changing documented behavior.
 Use relative links for repository files. Describe capabilities that exist in the code.
 
-Diagram source: [tools/docs/generate_diagrams.py](tools/docs/generate_diagrams.py).
-
-```bash
-python -m pip install Pillow
-python tools/docs/generate_diagrams.py
-```
-
-On Windows, `py -3` can replace `python`. Commit matching SVG/PNG outputs and visually inspect the images.
-See [image notes](docs/images/README.md) for font requirements.
+Keep the dependency diagram in [architecture](docs/architecture.md) aligned with settings.gradle.kts,
+module Gradle files and the rules in build-logic. Historical reports are not the current architecture contract.
 
 ## Pull requests
 

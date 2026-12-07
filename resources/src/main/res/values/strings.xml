@@ -693,4 +693,25 @@
     <string name="settings_no_incoming_requests">No new requests.</string>
     <string name="settings_privacy_callout">Unfriending revokes previous personal shares. Room photos follow room access. Blocking hides content both ways in shared albums without deleting third-party data.</string>
     <string name="settings_logout_warning">Your current session on this device will be cleared.</string>
+    <!-- Kotlin entry flow migration -->
+    <string name="onboarding_save_failed">Could not save your choice. Please try again.</string>
+    <string name="onboarding_example_label">An example plan</string>
+    <string name="onboarding_example_title">Where to\ntonight?</string>
+    <string name="onboarding_example_code">KEO123</string>
+    <string name="onboarding_example_choose">Everyone gets a say</string>
+    <string name="onboarding_example_time">One time, the whole crew.</string>
+    <string name="onboarding_example_split">Clear splits, more fun.</string>
+    <string name="onboarding_example_album">This month’s album</string>
+    <string name="onboarding_example_memories">Our days together, always here.</string>
+    <string name="auth_error_credentials">That email or password isn’t right. Please try again.</string>
+    <string name="auth_error_email_exists">This email is already registered. Try logging in.</string>
+    <string name="auth_error_name">Your display name must be 1–60 characters.</string>
+    <string name="auth_error_login_password">Please check your password.</string>
+    <string name="auth_error_generic">Could not sign in. Please try again.</string>
+    <string name="nav_timeline">Timeline</string>
+    <string name="feature_migration_pending">This screen is being brought over from Flutter.</string>
+    <string name="settings_sign_in">Sign in to your account</string>
+    <string name="settings_sign_out_done">Signed out on this device.</string>
+    <string name="settings_sign_out_offline">Signed out on this device. The server could not be reached.</string>
+    <string name="settings_account_unavailable">Could not load your account. Please try again.</string>
 </resources>

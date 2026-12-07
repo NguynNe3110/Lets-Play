@@ -49,6 +49,7 @@ fun AppRoute.toDestination(): String = when (this) {
     AppRoute.Rooms -> "rooms"
     AppRoute.Memories -> "memories"
     AppRoute.Messages -> "messages"
+    AppRoute.AccountLogin -> "accountLogin"
     is AppRoute.RoomDetail -> "room/${Uri.encode(roomId)}"
     AppRoute.Todo -> "todo"
     AppRoute.Users -> "users"

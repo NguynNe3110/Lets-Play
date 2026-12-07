@@ -19,28 +19,39 @@ enum class AppEnvironment(val id: String) {
     }
 }
 
-data class AppConfig(val environment: AppEnvironment, val apiBaseUrl: String, val isDebug: Boolean = false) {
+data class AppConfig(
+    val environment: AppEnvironment,
+    val apiBaseUrl: String,
+    val isDebug: Boolean = false,
+    val letsPlayApiBaseUrl: String = DEFAULT_LETS_PLAY_API_BASE_URL,
+    val googleServerClientId: String = ""
+) {
     init {
-        require(apiBaseUrl.isNotBlank()) { "API base URL must not be blank" }
-        require(apiBaseUrl.endsWith("/")) {
-            "API base URL must end with a trailing slash: $apiBaseUrl"
+        validateUrl(apiBaseUrl)
+        validateUrl(letsPlayApiBaseUrl)
+    }
+
+    private fun validateUrl(url: String) {
+        require(url.isNotBlank()) { "API base URL must not be blank" }
+        require(url.endsWith("/")) {
+            "API base URL must end with a trailing slash: $url"
         }
 
         val uri = try {
-            URI(apiBaseUrl)
+            URI(url)
         } catch (e: URISyntaxException) {
-            throw IllegalArgumentException("API base URL is not a valid URI: $apiBaseUrl", e)
+            throw IllegalArgumentException("API base URL is not a valid URI: $url", e)
         }
-        require(uri.isAbsolute) { "API base URL must be absolute: $apiBaseUrl" }
+        require(uri.isAbsolute) { "API base URL must be absolute: $url" }
 
         val scheme = uri.scheme?.lowercase()
         require(scheme == "http" || scheme == "https") {
-            "API base URL must have http or https scheme: $apiBaseUrl"
+            "API base URL must have http or https scheme: $url"
         }
 
         val host = uri.host ?: uri.authority?.substringAfter('@')?.substringBefore(':')
         require(!host.isNullOrBlank()) {
-            "API base URL must have a valid non-empty host: $apiBaseUrl"
+            "API base URL must have a valid non-empty host: $url"
         }
 
         if (environment.isProd && !isDebug) {
@@ -48,12 +59,14 @@ data class AppConfig(val environment: AppEnvironment, val apiBaseUrl: String, va
                 host == "127.0.0.1" ||
                 host == "10.0.2.2"
             require(scheme == "https" || isLocal) {
-                "Production release requires HTTPS API base URL: $apiBaseUrl"
+                "Production release requires HTTPS API base URL: $url"
             }
         }
     }
 
     companion object {
+        const val DEFAULT_LETS_PLAY_API_BASE_URL: String = "https://letsplay-be.onrender.com/"
+
         fun normalizeUrl(rawUrl: String): String {
             val trimmed = rawUrl.trim()
             require(trimmed.isNotBlank()) { "API base URL must not be blank" }
@@ -74,13 +87,12 @@ data class AppConfig(val environment: AppEnvironment, val apiBaseUrl: String, va
         }
 
         // Hàm này biến cấu hình được sinh thành object Kotlin mà app sử dụng.
-        fun fromBuildConfig(): AppConfig {
-            val normalizedUrl = normalizeUrl(BuildConfig.API_BASE_URL)
-            return AppConfig(
-                environment = AppEnvironment.from(BuildConfig.ENVIRONMENT),
-                apiBaseUrl = normalizedUrl,
-                isDebug = BuildConfig.DEBUG
-            )
-        }
+        fun fromBuildConfig(): AppConfig = AppConfig(
+            environment = AppEnvironment.from(BuildConfig.ENVIRONMENT),
+            apiBaseUrl = normalizeUrl(BuildConfig.API_BASE_URL),
+            isDebug = BuildConfig.DEBUG,
+            letsPlayApiBaseUrl = normalizeUrl(BuildConfig.LETS_PLAY_API_BASE_URL),
+            googleServerClientId = BuildConfig.GOOGLE_SERVER_CLIENT_ID.trim()
+        )
     }
 }
