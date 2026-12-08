@@ -1,15 +1,15 @@
 package com.uzuu.letplay.data.keo.api
 
-import com.uzuu.letplay.data.keo.dto.AddAvailabilitySlotsRequestDto
-import com.uzuu.letplay.data.keo.dto.AvailabilityOptionsRequestDto
-import com.uzuu.letplay.data.keo.dto.AvailabilityVotesRequestDto
-import com.uzuu.letplay.data.keo.dto.ChangePhaseRequestDto
-import com.uzuu.letplay.data.keo.dto.ProposalCompletionRequestDto
-import com.uzuu.letplay.data.keo.dto.ProposalRequestDto
-import com.uzuu.letplay.data.keo.dto.RoomCommentRequestDto
-import com.uzuu.letplay.data.keo.dto.RoomResponseDto
-import com.uzuu.letplay.data.keo.dto.UpdateItineraryRequestDto
-import com.uzuu.letplay.data.keo.dto.VoteProposalRequestDto
+import com.uzuu.letplay.data.dto.AddAvailabilitySlotsRequestDto
+import com.uzuu.letplay.data.dto.AvailabilityOptionsRequestDto
+import com.uzuu.letplay.data.dto.AvailabilityVotesRequestDto
+import com.uzuu.letplay.data.dto.ChangePhaseRequestDto
+import com.uzuu.letplay.data.dto.ProposalCompletionRequestDto
+import com.uzuu.letplay.data.dto.ProposalRequestDto
+import com.uzuu.letplay.data.dto.RoomCommentRequestDto
+import com.uzuu.letplay.data.dto.RoomResponseDto
+import com.uzuu.letplay.data.dto.UpdateItineraryRequestDto
+import com.uzuu.letplay.data.dto.VoteProposalRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE

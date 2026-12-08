@@ -3,6 +3,7 @@ package com.uzuu.letplay.composition
 import com.google.gson.Gson
 import com.uzuu.letplay.composition.config.NetworkConfig
 import com.uzuu.letplay.composition.network.NetworkModule
+import com.uzuu.letplay.composition.practice.TodoUserRepositoryModule
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +26,7 @@ class NetworkConfigurationTest {
             val config = NetworkConfig(server.url("/alternate/").toString())
             val retrofit = NetworkModule.retrofit(NetworkModule.httpClient(), Gson(), config)
 
-            val response = NetworkModule.usersApi(retrofit).getUsers(page = 2, pageSize = 3)
+            val response = TodoUserRepositoryModule.usersApi(retrofit).getUsers(page = 2, pageSize = 3)
 
             assertTrue(response.isSuccessful)
             assertEquals(emptyList(), response.body())

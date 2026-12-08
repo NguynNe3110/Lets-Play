@@ -1,7 +1,6 @@
 package com.uzuu.letplay.data.dto
 
 import com.google.gson.annotations.SerializedName
-import java.util.Date
 
 data class CreateRoomRequestDto(
     @SerializedName("requestId") val requestId: String,
@@ -14,7 +13,7 @@ data class CreateRoomRequestDto(
 )
 
 data class PreviewRoomRequestDto(
-    @SerializedName("inviteCode") val invite: String,
+    @SerializedName("inviteCode") val inviteCode: String,
 )
 
 data class JoinRoomRequestDto(
