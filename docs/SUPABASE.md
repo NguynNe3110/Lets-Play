@@ -39,7 +39,7 @@ Chỉ triển khai khi người dùng giao yêu cầu cụ thể. Đây là hư�
 
 ## Danh tính và credential
 
-- Auth mẫu đang nối qua [AuthNetworkModule.kt](../composition/src/main/java/com/uzuu/letplay/composition/auth/AuthNetworkModule.kt) và [AuthRepositoryModule.kt](../composition/src/main/java/com/uzuu/letplay/composition/repository/AuthRepositoryModule.kt) dùng Practice API. Contract account/guest của Kèo nằm trong [API docs](API_DOCS.md); chúng không tự trở thành Supabase identity.
+- Auth mẫu đang nối qua [AuthNetworkModule.kt](../composition/src/main/java/com/uzuu/letplay/composition/practice/AuthNetworkModule.kt) và [AuthRepositoryModule.kt](../composition/src/main/java/com/uzuu/letplay/composition/practice/AuthRepositoryModule.kt) dùng Practice API. Contract account/guest của Kèo nằm trong [API docs](API_DOCS.md); chúng không tự trở thành Supabase identity.
 - Giữ riêng token, DTO và refresh mechanism theo backend; không tự chuyển token REST sang Supabase hoặc thay auth Kèo bằng Supabase JWT.
 - Không nhúng secret/admin/`service_role` key vào client, log hoặc fixture. Giá trị build config phía client không phải nơi giữ secret.
 - `SupabaseConfig` hiện từ chối key chứa chuỗi `service_role`; kiểm tra chuỗi này không chứng minh một key bất kỳ là public hoặc quyền server đã đúng.

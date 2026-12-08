@@ -21,7 +21,6 @@ import com.uzuu.letplay.data.keo.repository.RoomAvailabilityRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomCollaborationRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomExpenseRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomIntegrationRepositoryImpl
-import com.uzuu.letplay.data.keo.repository.RoomMembershipRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomProposalRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.SocialRepositoryImpl
 import com.uzuu.letplay.data.keo.sse.RoomSseClient
@@ -29,6 +28,7 @@ import com.uzuu.letplay.data.keo.storage.AccountSessionStorage
 import com.uzuu.letplay.data.keo.storage.AppSettingsStorage
 import com.uzuu.letplay.data.keo.storage.KeoAuthContext
 import com.uzuu.letplay.data.keo.storage.RoomTokenStorage
+import com.uzuu.letplay.data.repository.RoomMembershipRepositoryImpl
 import com.uzuu.letplay.domain.repository.AccountAuthRepository
 import com.uzuu.letplay.domain.repository.AppPreferencesRepository
 import com.uzuu.letplay.domain.repository.MomentRepository

@@ -13,7 +13,6 @@ import com.uzuu.letplay.data.keo.repository.RoomAvailabilityRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomCollaborationRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomExpenseRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomIntegrationRepositoryImpl
-import com.uzuu.letplay.data.keo.repository.RoomMembershipRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.RoomProposalRepositoryImpl
 import com.uzuu.letplay.data.keo.repository.SocialRepositoryImpl
 import com.uzuu.letplay.data.keo.sse.RoomSseClient
@@ -21,6 +20,7 @@ import com.uzuu.letplay.data.keo.storage.InMemoryAccountSessionStorage
 import com.uzuu.letplay.data.keo.storage.InMemoryAppSettingsStorage
 import com.uzuu.letplay.data.keo.storage.InMemoryRoomTokenStorage
 import com.uzuu.letplay.data.keo.storage.KeoAuthContext
+import com.uzuu.letplay.data.repository.RoomMembershipRepositoryImpl
 import com.uzuu.letplay.domain.model.AlbumPolicyMode
 import com.uzuu.letplay.domain.model.AlbumWriteState
 import com.uzuu.letplay.domain.model.AppLanguage

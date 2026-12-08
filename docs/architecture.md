@@ -36,8 +36,8 @@ flowchart LR
 | Vị trí | Nội dung hiện có |
 | --- | --- |
 | [composition/network](../composition/src/main/java/com/uzuu/letplay/composition/network/) | Gson, OkHttp, Retrofit, service Users mẫu; nhận NetworkConfig |
-| [composition/auth](../composition/src/main/java/com/uzuu/letplay/composition/auth/) | Practice Auth public/protected clients, TokenStorage, interceptor và qualifiers |
-| [composition/product](../composition/src/main/java/com/uzuu/letplay/composition/product/) | Practice Products client và qualifier |
+| [composition/auth](../composition/src/main/java/com/uzuu/letplay/composition/practice/auth/) | Practice Auth public/protected clients, TokenStorage, interceptor và qualifiers |
+| [composition/product](../composition/src/main/java/com/uzuu/letplay/composition/practice/product/) | Practice Products client và qualifier |
 | [composition/repository](../composition/src/main/java/com/uzuu/letplay/composition/repository/) | Bind repository implementation trong data về contract domain |
 | [composition/keo](../composition/src/main/java/com/uzuu/letplay/composition/keo/) | Kèo network, encrypted storage và repository bindings |
 | [app/di/AppModule.kt](../app/src/main/java/com/uzuu/letplay/di/AppModule.kt) | AppConfig từ BuildConfig, NetworkConfig, dispatcher, logger, application scope và DataStoreSessionManager |
@@ -47,7 +47,7 @@ Vì vậy, có `app/di` không mâu thuẫn với việc `composition` chuyên t
 
 Hilt/kapt được cấu hình ở cả [app](../app/build.gradle.kts) và [composition](../composition/build.gradle.kts). App bật `enableAggregatingTask` để tổng hợp bindings qua dependency `implementation`. Các module JVM `domain`/`data`/`shared` không import Android hoặc Dagger theo source rules của repo; `shared` và `data` không import `javax.inject`, còn `domain` chỉ dùng `javax.inject.Inject` cho constructor của use case.
 
-Ví dụ Auth mẫu: [AuthNetworkModule](../composition/src/main/java/com/uzuu/letplay/composition/auth/AuthNetworkModule.kt) cung cấp PracticeAuthApi → [AuthRepositoryModule](../composition/src/main/java/com/uzuu/letplay/composition/repository/AuthRepositoryModule.kt) cung cấp AuthRepositoryImpl/contract → use case trong `domain/usecase/auth/` nhận `AuthRepository` qua `@Inject constructor(...)`. Đây là wiring Practice API, chưa chứng minh auth Kèo đã tích hợp.
+Ví dụ Auth mẫu: [AuthNetworkModule](../composition/src/main/java/com/uzuu/letplay/composition/practice/AuthNetworkModule.kt) cung cấp PracticeAuthApi → [AuthRepositoryModule](../composition/src/main/java/com/uzuu/letplay/composition/practice/AuthRepositoryModule.kt) cung cấp AuthRepositoryImpl/contract → use case trong `domain/usecase/auth/` nhận `AuthRepository` qua `@Inject constructor(...)`. Đây là wiring Practice API, chưa chứng minh auth Kèo đã tích hợp.
 
 ## Khi thêm tính năng hoặc sửa wiring
 

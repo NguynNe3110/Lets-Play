@@ -1,12 +1,12 @@
 package com.uzuu.letplay.composition
 
 import com.google.gson.Gson
-import com.uzuu.letplay.composition.auth.AuthNetworkModule
-import com.uzuu.letplay.composition.auth.ProtectedAuthApi
-import com.uzuu.letplay.composition.auth.ProtectedHttpClient
-import com.uzuu.letplay.composition.auth.ProtectedRetrofit
-import com.uzuu.letplay.composition.auth.PublicAuthApi
-import com.uzuu.letplay.composition.repository.AuthRepositoryModule
+import com.uzuu.letplay.composition.practice.AuthNetworkModule
+import com.uzuu.letplay.composition.practice.auth.ProtectedAuthApi
+import com.uzuu.letplay.composition.practice.auth.ProtectedHttpClient
+import com.uzuu.letplay.composition.practice.auth.ProtectedRetrofit
+import com.uzuu.letplay.composition.practice.auth.PublicAuthApi
+import com.uzuu.letplay.composition.practice.AuthRepositoryModule
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.domain.repository.AuthRepository
 import com.uzuu.letplay.domain.usecase.auth.ChangePasswordUseCase

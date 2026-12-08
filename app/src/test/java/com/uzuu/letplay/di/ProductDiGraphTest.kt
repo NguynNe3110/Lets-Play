@@ -1,6 +1,7 @@
 package com.uzuu.letplay.di
 
 import com.uzuu.letplay.MainApplication
+import com.uzuu.letplay.di.template.ProductEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlin.test.Test
 import kotlin.test.assertNotNull

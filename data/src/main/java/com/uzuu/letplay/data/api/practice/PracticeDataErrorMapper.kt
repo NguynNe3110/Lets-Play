@@ -5,7 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
 import com.google.gson.stream.MalformedJsonException
-import com.uzuu.letplay.data.api.EmptyResponseBodyException
+import com.uzuu.letplay.data.api.base.EmptyResponseBodyException
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.error.NetworkErrorKind

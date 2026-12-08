@@ -87,6 +87,7 @@ data class AppConfig(
         }
 
         // Hàm này biến cấu hình được sinh thành object Kotlin mà app sử dụng.
+        // file cấu hình
         fun fromBuildConfig(): AppConfig = AppConfig(
             environment = AppEnvironment.from(BuildConfig.ENVIRONMENT),
             apiBaseUrl = normalizeUrl(BuildConfig.API_BASE_URL),
