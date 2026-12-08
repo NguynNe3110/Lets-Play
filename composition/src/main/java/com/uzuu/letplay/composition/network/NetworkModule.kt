@@ -15,24 +15,21 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 @Module
 @InstallIn(SingletonComponent::class)
-object NetworkModule {
+object NetworkModule { // cấu hình cơ bản
 
     @Provides @Singleton
-    fun gson(): Gson = Gson()
+    fun gson(): Gson = Gson() // tạo gson
 
     @Provides @Singleton
-    fun httpClient(): OkHttpClient = OkHttpClient.Builder()
+    fun httpClient(): OkHttpClient = OkHttpClient.Builder() // tạo httpClient cơ bản
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
     @Provides @Singleton
-    fun retrofit(client: OkHttpClient, gson: Gson, config: NetworkConfig): Retrofit = Retrofit.Builder()
+    fun retrofit(client: OkHttpClient, gson: Gson, config: NetworkConfig): Retrofit = Retrofit.Builder() // tạo retrofit mặc định
         .baseUrl(config.apiBaseUrl)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
-
-    @Provides @Singleton
-    fun usersApi(retrofit: Retrofit): JsonPlaceholderService = retrofit.create(JsonPlaceholderService::class.java)
 }

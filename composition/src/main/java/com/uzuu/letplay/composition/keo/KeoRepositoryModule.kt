@@ -1,6 +1,7 @@
 package com.uzuu.letplay.composition.keo
 
 import com.google.gson.Gson
+import com.uzuu.letplay.data.api.KeoRoomMembershipApi
 import com.uzuu.letplay.data.keo.api.KeoAuthApi
 import com.uzuu.letplay.data.keo.api.KeoChatApi
 import com.uzuu.letplay.data.keo.api.KeoFriendsApi

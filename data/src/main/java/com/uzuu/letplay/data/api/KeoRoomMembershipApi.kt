@@ -1,12 +1,12 @@
 package com.uzuu.letplay.data.keo.api
 
-import com.uzuu.letplay.data.keo.dto.AccountRoomDto
-import com.uzuu.letplay.data.keo.dto.CreateRoomRequestDto
-import com.uzuu.letplay.data.keo.dto.JoinRoomRequestDto
-import com.uzuu.letplay.data.keo.dto.MyRoomDto
-import com.uzuu.letplay.data.keo.dto.PreviewRoomRequestDto
-import com.uzuu.letplay.data.keo.dto.RoomPreviewDto
-import com.uzuu.letplay.data.keo.dto.RoomResponseDto
+import com.uzuu.letplay.data.dto.AccountRoomDto
+import com.uzuu.letplay.data.dto.CreateRoomRequestDto
+import com.uzuu.letplay.data.dto.JoinRoomRequestDto
+import com.uzuu.letplay.data.dto.MyRoomDto
+import com.uzuu.letplay.data.dto.PreviewRoomRequestDto
+import com.uzuu.letplay.data.dto.RoomPreviewDto
+import com.uzuu.letplay.data.dto.RoomResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -24,13 +24,20 @@ interface KeoRoomMembershipApi {
     ): Response<RoomResponseDto>
 
     @GET("api/auth/rooms")
-    suspend fun getAccountRooms(@Header("Authorization") authorization: String): Response<List<AccountRoomDto>>
+    suspend fun getAccountRooms(
+        @Header("Authorization") authorization: String
+    ): Response<List<AccountRoomDto>>
 
     @POST("api/rooms/preview")
-    suspend fun previewRoom(@Body body: PreviewRoomRequestDto): Response<RoomPreviewDto>
+    suspend fun previewRoom(
+        @Body body: PreviewRoomRequestDto
+    ): Response<RoomPreviewDto>
 
     @POST("api/rooms/join")
-    suspend fun joinRoom(@Header("Authorization") authorization: String? = null, @Body body: JoinRoomRequestDto): Response<RoomResponseDto>
+    suspend fun joinRoom(
+        @Header("Authorization") authorization: String? = null,
+        @Body body: JoinRoomRequestDto
+    ): Response<RoomResponseDto>
 
     @GET("api/rooms/mine")
     suspend fun getMyRooms(
@@ -40,7 +47,10 @@ interface KeoRoomMembershipApi {
     ): Response<List<MyRoomDto>>
 
     @GET("api/rooms/{roomId}")
-    suspend fun getRoom(@Path("roomId") roomId: String, @Header("Authorization") authorization: String): Response<RoomResponseDto>
+    suspend fun getRoom(
+        @Path("roomId") roomId: String,
+        @Header("Authorization") authorization: String
+    ): Response<RoomResponseDto>
 
     @POST("api/rooms/{roomId}/claim")
     suspend fun claimRoom(
@@ -51,7 +61,10 @@ interface KeoRoomMembershipApi {
     ): Response<Unit>
 
     @POST("api/rooms/{roomId}/leave")
-    suspend fun leaveRoom(@Path("roomId") roomId: String, @Header("Authorization") authorization: String): Response<Unit>
+    suspend fun leaveRoom(
+        @Path("roomId") roomId: String,
+        @Header("Authorization") authorization: String
+    ): Response<Unit>
 
     @DELETE("api/rooms/{roomId}/members/{membershipId}")
     suspend fun removeRoomMember(
@@ -61,8 +74,14 @@ interface KeoRoomMembershipApi {
     ): Response<Unit>
 
     @POST("api/rooms/{roomId}/end")
-    suspend fun endRoom(@Path("roomId") roomId: String, @Header("Authorization") authorization: String): Response<RoomResponseDto>
+    suspend fun endRoom(
+        @Path("roomId") roomId: String,
+        @Header("Authorization") authorization: String
+    ): Response<RoomResponseDto>
 
     @POST("api/rooms/{roomId}/reopen")
-    suspend fun reopenRoom(@Path("roomId") roomId: String, @Header("Authorization") authorization: String): Response<RoomResponseDto>
+    suspend fun reopenRoom(
+        @Path("roomId") roomId: String,
+        @Header("Authorization") authorization: String
+    ): Response<RoomResponseDto>
 }

@@ -8,9 +8,9 @@ import androidx.security.crypto.MasterKey
 /**
  * Creates Android Keystore-backed [EncryptedSharedPreferences] for sensitive Kèo tokens.
  */
-internal object KeoSecurePrefsFactory {
+internal object KeoSecurePrefsFactory { // tạo đối tượng mã hóa
     @Suppress("DEPRECATION")
-    fun create(context: Context, fileName: String): SharedPreferences {
+    fun create(context: Context, fileName: String): SharedPreferences { // tạo
         val masterKey = MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
             .build()
@@ -18,8 +18,8 @@ internal object KeoSecurePrefsFactory {
             context,
             fileName,
             masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, // để mã hóa key
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM // để mã hóa value
         )
     }
 }

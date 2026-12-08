@@ -1,21 +1,21 @@
-package com.uzuu.letplay.data.keo.mapper
+package com.uzuu.letplay.data.mapper
 
-import com.uzuu.letplay.data.keo.dto.AccountRoomDto
-import com.uzuu.letplay.data.keo.dto.AvailabilitySlotDto
-import com.uzuu.letplay.data.keo.dto.CalendarLinkDto
-import com.uzuu.letplay.data.keo.dto.MemberAttendanceDto
-import com.uzuu.letplay.data.keo.dto.MemberPreferenceDto
-import com.uzuu.letplay.data.keo.dto.MemberRideDto
-import com.uzuu.letplay.data.keo.dto.MyRoomDto
-import com.uzuu.letplay.data.keo.dto.PlanHistoryEntryDto
-import com.uzuu.letplay.data.keo.dto.ProposalVoterDto
-import com.uzuu.letplay.data.keo.dto.RoomCollaborationDto
-import com.uzuu.letplay.data.keo.dto.RoomCommentDto
-import com.uzuu.letplay.data.keo.dto.RoomMemberDto
-import com.uzuu.letplay.data.keo.dto.RoomNotificationDto
-import com.uzuu.letplay.data.keo.dto.RoomPreviewDto
-import com.uzuu.letplay.data.keo.dto.RoomProposalDto
-import com.uzuu.letplay.data.keo.dto.RoomResponseDto
+import com.uzuu.letplay.data.dto.AccountRoomDto
+import com.uzuu.letplay.data.dto.AvailabilitySlotDto
+import com.uzuu.letplay.data.dto.CalendarLinkDto
+import com.uzuu.letplay.data.dto.MemberAttendanceDto
+import com.uzuu.letplay.data.dto.MemberPreferenceDto
+import com.uzuu.letplay.data.dto.MemberRideDto
+import com.uzuu.letplay.data.dto.MyRoomDto
+import com.uzuu.letplay.data.dto.PlanHistoryEntryDto
+import com.uzuu.letplay.data.dto.ProposalVoterDto
+import com.uzuu.letplay.data.dto.RoomCollaborationDto
+import com.uzuu.letplay.data.dto.RoomCommentDto
+import com.uzuu.letplay.data.dto.RoomMemberDto
+import com.uzuu.letplay.data.dto.RoomNotificationDto
+import com.uzuu.letplay.data.dto.RoomPreviewDto
+import com.uzuu.letplay.data.dto.RoomProposalDto
+import com.uzuu.letplay.data.dto.RoomResponseDto
 import com.uzuu.letplay.domain.model.AccountRoom
 import com.uzuu.letplay.domain.model.AttendanceStatus
 import com.uzuu.letplay.domain.model.AvailabilitySlot
@@ -38,8 +38,10 @@ import com.uzuu.letplay.domain.model.RoomRole
 import com.uzuu.letplay.domain.model.RoomStatus
 
 object KeoRoomMapper {
-
-    fun mapRoom(dto: RoomResponseDto?, stripAccessToken: Boolean = true): Room = Room(
+    fun mapRoom(
+        dto: RoomResponseDto?,
+        stripAccessToken: Boolean = true,
+    ) : Room = Room(
         id = dto?.id.orEmpty(),
         name = dto?.name.orEmpty(),
         inviteCode = dto?.inviteCode.orEmpty(),
@@ -52,9 +54,9 @@ object KeoRoomMapper {
         endedAt = dto?.endedAt,
         revision = dto?.revision ?: 0L,
         memberCount = dto?.memberCount ?: 0L,
-        member = dto?.member?.let(::mapMember),
+        member = dto?.member?.let(::mapMember), // gọi là tham chiếu hàm, đầy đủ sẽ là {item -> mapMember(item)}
         members = dto?.members.orEmpty().map(::mapMember),
-        accessToken = if (stripAccessToken) null else dto?.accessToken,
+        accessToken = if(stripAccessToken) null else dto?.accessToken,
         selectedProposalId = dto?.selectedProposalId,
         selectedProposalIds = dto?.selectedProposalIds.orEmpty(),
         proposals = dto?.proposals.orEmpty().map(::mapProposal),
@@ -66,6 +68,7 @@ object KeoRoomMapper {
         meetupLatitude = dto?.meetupLatitude,
         meetupLongitude = dto?.meetupLongitude,
         weatherFallback = dto?.weatherFallback
+
     )
 
     fun mapMember(dto: RoomMemberDto?): RoomMember = RoomMember(
@@ -75,13 +78,18 @@ object KeoRoomMapper {
         online = dto?.online ?: false
     )
 
+//fun RoomMemberDto.toDomain(): RoomMember {
+//    return RoomMember(
+//
+//    )
+//}
     fun mapProposal(dto: RoomProposalDto?): RoomProposal = RoomProposal(
         id = dto?.id.orEmpty(),
-        createdByMe = dto?.createdByMe ?: false,
+        createdByMe = dto?.createByMe ?: false,
         title = dto?.title.orEmpty(),
         description = dto?.description,
         scheduledTime = dto?.scheduledTime,
-        createdAt = dto?.createdAt,
+        createdAt = dto?.createAt,
         voteCount = dto?.voteCount ?: 0L,
         voters = dto?.voters.orEmpty().map(::mapVoter),
         votedByMe = dto?.votedByMe ?: false,
@@ -205,5 +213,6 @@ object KeoRoomCollaborationMapper {
         createdAt = dto?.createdAt
     )
 
-    fun mapCalendarLink(dto: CalendarLinkDto?): CalendarLink = CalendarLink(eventId = dto?.eventId)
+    fun mapCalendarLink(dto: CalendarLinkDto?): CalendarLink =
+        CalendarLink(eventId = dto?.eventId)
 }

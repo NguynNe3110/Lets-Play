@@ -1,4 +1,4 @@
-package com.uzuu.letplay.composition.auth
+package com.uzuu.letplay.composition.practice.auth
 
 import javax.inject.Qualifier
 

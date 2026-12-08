@@ -2,10 +2,10 @@ package com.uzuu.letplay.data.keo.sse
 
 import com.google.gson.Gson
 import com.google.gson.JsonParser
-import com.uzuu.letplay.data.keo.dto.RoomPresenceEventDto
-import com.uzuu.letplay.data.keo.dto.RoomProposalCreatedEventDto
-import com.uzuu.letplay.data.keo.dto.RoomReadyEventDto
-import com.uzuu.letplay.data.keo.dto.RoomUpdatedEventDto
+import com.uzuu.letplay.data.dto.RoomPresenceEventDto
+import com.uzuu.letplay.data.dto.RoomProposalCreatedEventDto
+import com.uzuu.letplay.data.dto.RoomReadyEventDto
+import com.uzuu.letplay.data.dto.RoomUpdatedEventDto
 import com.uzuu.letplay.domain.model.RoomEvent
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.logging.AppLogger

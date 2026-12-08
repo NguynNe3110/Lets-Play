@@ -1,4 +1,4 @@
-package com.uzuu.letplay.composition.repository
+package com.uzuu.letplay.composition.practice.product
 
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.data.api.practice.PracticeProductApi
@@ -9,7 +9,12 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class PracticeRetrofit
 
 @Module
 @InstallIn(SingletonComponent::class)

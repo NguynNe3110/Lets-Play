@@ -22,7 +22,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
-private val Context.sessionDataStore by preferencesDataStore(name = "app_session")
+private val Context.sessionDataStore by preferencesDataStore(name = "app_session")//
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -37,10 +37,10 @@ object AppModule {
     @Provides @Singleton
     fun networkConfig(config: AppConfig): NetworkConfig = NetworkConfig(config.apiBaseUrl)
 
-    @Provides @Singleton @KeoBaseUrl
+    @Provides @Singleton @KeoBaseUrl // trả về string nên cần phải tạo nhãn customer để phân biệt
     fun keoBaseUrl(config: AppConfig): String = config.letsPlayApiBaseUrl
 
-    @Provides @Singleton @GoogleServerClientId
+    @Provides @Singleton @GoogleServerClientId // trả về cùng  kiểu với keoBaseUrl,
     fun googleServerClientId(config: AppConfig): String = config.googleServerClientId
 
     @Provides @Singleton

@@ -17,7 +17,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 @EntryPoint
-@InstallIn(SingletonComponent::class)
+@InstallIn(SingletonComponent::class) // tồn tại xuyên suốt app
 interface KeoUseCaseEntryPoint {
     fun accountLoginUseCase(): AccountLoginUseCase
     fun getPublicConfigUseCase(): GetPublicConfigUseCase

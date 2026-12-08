@@ -1,4 +1,4 @@
-package com.uzuu.letplay.composition.product
+package com.uzuu.letplay.composition.practice.product
 
 import com.google.gson.Gson
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper

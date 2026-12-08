@@ -1,4 +1,4 @@
-package com.uzuu.letplay.di
+package com.uzuu.letplay.di.template
 
 import com.uzuu.letplay.domain.repository.ProductRepository
 import com.uzuu.letplay.domain.usecase.GetCategoriesUseCase

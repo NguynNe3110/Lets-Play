@@ -1,6 +1,7 @@
-package com.uzuu.letplay.data.keo.dto
+package com.uzuu.letplay.data.dto
 
 import com.google.gson.annotations.SerializedName
+import java.util.Date
 
 data class CreateRoomRequestDto(
     @SerializedName("requestId") val requestId: String,
@@ -9,15 +10,17 @@ data class CreateRoomRequestDto(
     @SerializedName("roomName") val roomName: String,
     @SerializedName("eventDate") val eventDate: String? = null,
     @SerializedName("eventTime") val eventTime: String? = null,
-    @SerializedName("region") val region: String? = null
+    @SerializedName("region") val region: String? = null,
 )
 
-data class PreviewRoomRequestDto(@SerializedName("inviteCode") val inviteCode: String)
+data class PreviewRoomRequestDto(
+    @SerializedName("inviteCode") val invite: String,
+)
 
 data class JoinRoomRequestDto(
     @SerializedName("guestId") val guestId: String,
     @SerializedName("displayName") val displayName: String,
-    @SerializedName("inviteCode") val inviteCode: String
+    @SerializedName("inviteCode") val inviteCode: String,
 )
 
 data class RoomMemberDto(
@@ -39,11 +42,11 @@ data class RoomCommentDto(
 
 data class RoomProposalDto(
     @SerializedName("id") val id: String? = null,
-    @SerializedName("createdByMe") val createdByMe: Boolean? = null,
+    @SerializedName("createdByMe") val createByMe: Boolean? = null,
     @SerializedName("title") val title: String? = null,
     @SerializedName("description") val description: String? = null,
     @SerializedName("scheduledTime") val scheduledTime: String? = null,
-    @SerializedName("createdAt") val createdAt: String? = null,
+    @SerializedName("createdAt") val createAt: String? = null,
     @SerializedName("voteCount") val voteCount: Long? = null,
     @SerializedName("voters") val voters: List<ProposalVoterDto>? = null,
     @SerializedName("votedByMe") val votedByMe: Boolean? = null,
@@ -56,7 +59,8 @@ data class RoomProposalDto(
     @SerializedName("bordaScore") val bordaScore: Long? = null,
     @SerializedName("myVoteValue") val myVoteValue: Int? = null,
     @SerializedName("skipped") val skipped: Boolean? = null
-)
+
+    )
 
 data class AvailabilitySlotDto(
     @SerializedName("id") val id: String? = null,

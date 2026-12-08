@@ -1,4 +1,4 @@
-package com.uzuu.letplay.composition.repository
+package com.uzuu.letplay.composition.practice
 
 import com.google.gson.Gson
 import com.uzuu.letplay.data.api.base.ApiErrorParser
@@ -16,6 +16,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import retrofit2.Retrofit
 import javax.inject.Singleton
 
 @Module
@@ -40,4 +41,8 @@ object TodoUserRepositoryModule {
     @Provides @Singleton
     fun users(api: JsonPlaceholderService, mapper: DataErrorMapper, logger: AppLogger): UserRepository =
         UserRepositoryImpl(api, mapper, logger)
+
+    @Provides @Singleton
+    fun usersApi(retrofit: Retrofit): JsonPlaceholderService = retrofit.create(JsonPlaceholderService::class.java)
 }
+

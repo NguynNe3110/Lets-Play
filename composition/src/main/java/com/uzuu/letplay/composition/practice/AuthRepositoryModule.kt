@@ -1,4 +1,4 @@
-package com.uzuu.letplay.composition.repository
+package com.uzuu.letplay.composition.practice
 
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.data.api.practice.auth.PracticeAuthApi

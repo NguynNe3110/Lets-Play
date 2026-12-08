@@ -8,7 +8,10 @@ private const val HTTP_UNAUTHORIZED = 401
  * Resolves account and per-room guest credentials for Kèo API calls,
  * mirroring Flutter's `RoomRepositoryContext`.
  */
-class KeoAuthContext(private val accountSessionStorage: AccountSessionStorage, private val roomTokenStorage: RoomTokenStorage) {
+class KeoAuthContext(
+    private val accountSessionStorage: AccountSessionStorage,
+    private val roomTokenStorage: RoomTokenStorage
+) {
 
     suspend fun optionalAccountToken(): String? = accountSessionStorage.getAccessToken()
 

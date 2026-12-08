@@ -1,9 +1,9 @@
 package com.uzuu.letplay.composition
 
 import com.google.gson.Gson
-import com.uzuu.letplay.composition.product.PracticeRetrofit
-import com.uzuu.letplay.composition.product.ProductNetworkModule
-import com.uzuu.letplay.composition.repository.ProductRepositoryModule
+import com.uzuu.letplay.composition.practice.product.PracticeRetrofit
+import com.uzuu.letplay.composition.practice.product.ProductNetworkModule
+import com.uzuu.letplay.composition.practice.product.ProductRepositoryModule
 import com.uzuu.letplay.domain.repository.ProductRepository
 import com.uzuu.letplay.domain.usecase.GetCategoriesUseCase
 import com.uzuu.letplay.domain.usecase.GetProductDetailUseCase

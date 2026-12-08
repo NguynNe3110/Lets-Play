@@ -1,6 +1,10 @@
-package com.uzuu.letplay.composition.auth
+package com.uzuu.letplay.composition.practice
 
 import com.google.gson.Gson
+import com.uzuu.letplay.composition.practice.auth.ProtectedAuthApi
+import com.uzuu.letplay.composition.practice.auth.ProtectedHttpClient
+import com.uzuu.letplay.composition.practice.auth.ProtectedRetrofit
+import com.uzuu.letplay.composition.practice.auth.PublicAuthApi
 import com.uzuu.letplay.data.api.practice.PracticeApiResponse
 import com.uzuu.letplay.data.api.practice.auth.AuthDataDto
 import com.uzuu.letplay.data.api.practice.auth.AuthInterceptor
