@@ -47,6 +47,8 @@ import com.uzuu.letplay.ui.main.MainScreen
 import com.uzuu.letplay.ui.main.MainTab
 import com.uzuu.letplay.ui.product.ProductListScreen
 import com.uzuu.letplay.ui.product.ProductViewModel
+import com.uzuu.letplay.ui.room.RoomDetailRoute
+import com.uzuu.letplay.ui.room.RoomDetailViewModel
 import com.uzuu.letplay.ui.todo.TodoScreen
 import com.uzuu.letplay.ui.todo.TodoTopBar
 import com.uzuu.letplay.ui.todo.TodoViewModel
@@ -82,9 +84,13 @@ fun AppNavHost(controller: NavHostController, navigator: AppNavigator, sessionMa
         }
 
         // Room Detail
-        composable("room/{roomId}") { entry ->
-            val roomId = entry.arguments?.getString("roomId").orEmpty()
-            RoomDetailScreen(roomId = roomId, navigator = navigator)
+        composable("room/{roomId}") {
+            val roomViewModel : RoomDetailViewModel = hiltViewModel()
+
+            RoomDetailRoute(
+                viewModel = roomViewModel,
+                navigator = navigator,
+            )
         }
 
         // Preserved legacy / sample destinations

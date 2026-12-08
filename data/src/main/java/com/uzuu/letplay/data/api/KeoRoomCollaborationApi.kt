@@ -1,14 +1,15 @@
 package com.uzuu.letplay.data.keo.api
 
-import com.uzuu.letplay.data.keo.dto.AttendanceRequestDto
-import com.uzuu.letplay.data.keo.dto.CalendarLinkRequestDto
-import com.uzuu.letplay.data.keo.dto.MeetupPointRequestDto
-import com.uzuu.letplay.data.keo.dto.PreferencesRequestDto
-import com.uzuu.letplay.data.keo.dto.PushSubscriptionRequestDto
-import com.uzuu.letplay.data.keo.dto.RideRequestDto
-import com.uzuu.letplay.data.keo.dto.RoomCollaborationDto
-import com.uzuu.letplay.data.keo.dto.RoomPlanRequestDto
-import com.uzuu.letplay.data.keo.dto.RoomResponseDto
+
+import com.uzuu.letplay.data.dto.AttendanceRequestDto
+import com.uzuu.letplay.data.dto.CalendarLinkRequestDto
+import com.uzuu.letplay.data.dto.MeetupPointRequestDto
+import com.uzuu.letplay.data.dto.PreferencesRequestDto
+import com.uzuu.letplay.data.dto.PushSubscriptionRequestDto
+import com.uzuu.letplay.data.dto.RideRequestDto
+import com.uzuu.letplay.data.dto.RoomCollaborationDto
+import com.uzuu.letplay.data.dto.RoomPlanRequestDto
+import com.uzuu.letplay.data.dto.RoomResponseDto
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
