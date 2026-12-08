@@ -1,8 +1,8 @@
 package com.uzuu.letplay.data
 
 import com.google.gson.Gson
-import com.uzuu.letplay.data.api.ApiErrorParser
-import com.uzuu.letplay.data.api.DataErrorMapper
+import com.uzuu.letplay.data.api.base.ApiErrorParser
+import com.uzuu.letplay.data.api.base.DataErrorMapper
 import com.uzuu.letplay.shared.error.AppException
 import kotlin.test.Test
 import kotlin.test.assertEquals

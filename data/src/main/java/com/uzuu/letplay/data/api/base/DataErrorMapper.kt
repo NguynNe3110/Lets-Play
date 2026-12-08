@@ -1,9 +1,10 @@
-package com.uzuu.letplay.data.api
+package com.uzuu.letplay.data.api.base
 
 import com.google.gson.JsonParseException
 import com.google.gson.stream.MalformedJsonException
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.ErrorMapper
+import com.uzuu.letplay.shared.error.NetworkErrorKind
 import java.io.IOException
 import java.net.SocketTimeoutException
 import retrofit2.HttpException
@@ -22,7 +23,7 @@ class DataErrorMapper(private val errorParser: ApiErrorParser) : ErrorMapper {
         is IllegalStateException -> AppException.ParseError(cause = throwable)
 
         is SocketTimeoutException -> AppException.NetworkError(
-            kind = com.uzuu.letplay.shared.error.NetworkErrorKind.Timeout,
+            kind = NetworkErrorKind.Timeout,
             cause = throwable
         )
 

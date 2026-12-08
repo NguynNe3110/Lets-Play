@@ -1,8 +1,8 @@
 package com.uzuu.letplay.data.integration.rest
 
 import com.google.gson.Gson
-import com.uzuu.letplay.data.api.ApiErrorParser
-import com.uzuu.letplay.data.api.DataErrorMapper
+import com.uzuu.letplay.data.api.base.ApiErrorParser
+import com.uzuu.letplay.data.api.base.DataErrorMapper
 import com.uzuu.letplay.data.api.JsonPlaceholderService
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient

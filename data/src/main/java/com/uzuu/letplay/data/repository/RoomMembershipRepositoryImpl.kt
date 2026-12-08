@@ -1,6 +1,6 @@
 package com.uzuu.letplay.data.keo.repository
 
-import com.uzuu.letplay.data.api.requireBody
+import com.uzuu.letplay.data.api.base.requireBody
 import com.uzuu.letplay.data.keo.api.KeoRoomMembershipApi
 import com.uzuu.letplay.data.keo.dto.CreateRoomRequestDto
 import com.uzuu.letplay.data.keo.dto.JoinRoomRequestDto

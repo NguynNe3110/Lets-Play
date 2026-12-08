@@ -1,4 +1,4 @@
-package com.uzuu.letplay.data.api
+package com.uzuu.letplay.data.api.base
 
 import retrofit2.HttpException
 import retrofit2.Response

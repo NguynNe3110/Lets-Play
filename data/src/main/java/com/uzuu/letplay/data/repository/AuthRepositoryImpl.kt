@@ -10,7 +10,7 @@ import com.uzuu.letplay.data.api.practice.auth.PracticeAuthApi
 import com.uzuu.letplay.data.api.practice.auth.RefreshRequestDto
 import com.uzuu.letplay.data.api.practice.auth.RegisterRequestDto
 import com.uzuu.letplay.data.api.practice.auth.TokenStorage
-import com.uzuu.letplay.data.api.requireBody
+import com.uzuu.letplay.data.api.base.requireBody
 import com.uzuu.letplay.data.mapper.AuthMapper
 import com.uzuu.letplay.domain.model.AuthUser
 import com.uzuu.letplay.domain.model.SessionInfo

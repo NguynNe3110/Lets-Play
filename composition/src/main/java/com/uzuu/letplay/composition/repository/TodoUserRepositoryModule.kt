@@ -1,8 +1,8 @@
 package com.uzuu.letplay.composition.repository
 
 import com.google.gson.Gson
-import com.uzuu.letplay.data.api.ApiErrorParser
-import com.uzuu.letplay.data.api.DataErrorMapper
+import com.uzuu.letplay.data.api.base.ApiErrorParser
+import com.uzuu.letplay.data.api.base.DataErrorMapper
 import com.uzuu.letplay.data.api.JsonPlaceholderService
 import com.uzuu.letplay.data.datasource.InMemoryTodoDataSource
 import com.uzuu.letplay.data.datasource.TodoDataSource

@@ -1,4 +1,4 @@
-package com.uzuu.letplay.data.api
+package com.uzuu.letplay.data.api.base
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray

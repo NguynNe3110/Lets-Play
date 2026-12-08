@@ -6,8 +6,8 @@ package com.uzuu.letplay.data.keo.error
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.stream.MalformedJsonException
-import com.uzuu.letplay.data.api.ApiErrorParser
-import com.uzuu.letplay.data.api.EmptyResponseBodyException
+import com.uzuu.letplay.data.api.base.ApiErrorParser
+import com.uzuu.letplay.data.api.base.EmptyResponseBodyException
 import com.uzuu.letplay.shared.error.AppException
 import com.uzuu.letplay.shared.error.ErrorMapper
 import com.uzuu.letplay.shared.error.NetworkErrorKind

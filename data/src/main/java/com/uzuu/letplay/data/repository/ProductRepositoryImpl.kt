@@ -5,7 +5,7 @@ package com.uzuu.letplay.data.repository
 
 import com.uzuu.letplay.data.api.practice.PracticeDataErrorMapper
 import com.uzuu.letplay.data.api.practice.PracticeProductApi
-import com.uzuu.letplay.data.api.requireBody
+import com.uzuu.letplay.data.api.base.requireBody
 import com.uzuu.letplay.data.mapper.ProductMapper
 import com.uzuu.letplay.domain.model.Category
 import com.uzuu.letplay.domain.model.PagedResult

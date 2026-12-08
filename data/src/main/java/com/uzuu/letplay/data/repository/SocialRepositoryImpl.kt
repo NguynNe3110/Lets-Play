@@ -1,6 +1,6 @@
 package com.uzuu.letplay.data.keo.repository
 
-import com.uzuu.letplay.data.api.requireBody
+import com.uzuu.letplay.data.api.base.requireBody
 import com.uzuu.letplay.data.keo.api.KeoChatApi
 import com.uzuu.letplay.data.keo.api.KeoFriendsApi
 import com.uzuu.letplay.data.keo.dto.DirectConversationRequestDto
